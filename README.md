@@ -3,6 +3,24 @@
 ★ Créé par Willem Leopold ★
 © 2026 Willem Leopold — Tous droits réservés.
 
+## 🎮 Jouer maintenant (gratuit, dans le navigateur)
+
+👉 **https://kaboom972.github.io/Battle-Island-Largny/**
+
+## 🌐 Jouer ensemble en multijoueur
+
+**Code du salon : `ILE`**
+
+1. Ouvre le lien du jeu ci-dessus.
+2. Dans le lobby, section **MULTIJOUEUR EN LIGNE**, laisse le code du salon sur **`ILE`**
+   (c'est le code par défaut, déjà rempli) et clique **« Rejoindre le salon »**.
+3. Tous les joueurs qui mettent le même code **`ILE`** se retrouvent dans la même partie
+   (jusqu'à 20 joueurs par salon) : vous vous voyez, vous pouvez discuter dans le chat
+   et vous affronter.
+
+> 💡 Pour jouer en privé entre amis, inventez votre propre code (ex. `KABOOM972`) :
+> même code = même partie.
+
 Battle Royale 3D dans le navigateur : explore l'île, élimine les bots,
 reste dans la zone sûre et deviens le dernier survivant.
 
