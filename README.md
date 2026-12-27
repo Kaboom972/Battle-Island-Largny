@@ -6,20 +6,33 @@
 Battle Royale 3D dans le navigateur : explore l'île, élimine les bots,
 reste dans la zone sûre et deviens le dernier survivant.
 
-## Nouveautés 1.00
-- 🎯 **Missions** : 3 missions du jour renouvelées chaque jour + 8 missions
-  de carrière par paliers, récompenses en pièces et XP à réclamer.
-- 🛍️ **Magasin de skins** : 12 skins de Commun à Mythique (dont Kaboom 972),
-  achetables avec les pièces gagnées en jouant, sauvegarde locale.
-- 👹 **3 boss** : Golem de l'Île, Reine Phénix, Titan Cosmique — barre de
-  vie, projectiles, attaque de zone et phase 2 enragée.
-- ⚡ **4 pouvoirs spéciaux** : Nova Électrique, Dôme Protecteur,
-  Régénération, Bond Quantique (touches 4 à 7, énergie et recharge).
+## Fonctions
+- 🎯 **Missions** : 3 missions du jour + 8 missions de carrière par paliers.
+- 🛍️ **Magasin** : 12 skins, 6 accessoires et 5 compagnons à adopter.
+- 👹 **3 boss** : Golem de l'Île, Reine Phénix, Titan Cosmique, phase 2.
+- ⚡ **7 pouvoirs** : Nova, Dôme, Régénération, Bond Quantique, Gel,
+  Météores, Invisibilité (touches 4 à 0).
+- 🎮 **4 modes** (Classique, Ruée, Boss Rush, Zen) et **4 difficultés**.
+- 🔫 **6 armes** : Pistolet, Fusil, Blaster, Pompe, Sniper (zoom clic
+  droit), Lance-grenades. Grenades, potions, grappin, danse, ping, photo.
+- 🌦️ **Météo dynamique** et jour/nuit, événements aléatoires,
+  ravitaillements aériens, coffres légendaires, objets à ramasser.
+- 🌀 Portails, trampolines, zones nommées, natation, voiture avec boost.
+- 🛠️ **Améliorations permanentes** : vie, vitesse, dégâts, énergie, chance.
+- 🏆 **12 succès**, statistiques détaillées et historique des parties.
+- 🎁 Bonus quotidien, roue de la chance et pass de niveaux.
+- ⚙️ Réglages : nom, volume, sensibilité, qualité, réticule, FPS,
+  plein écran, export/import de sauvegarde. Sons générés, kill feed,
+  hitmarker, barres de vie/bouclier/énergie, grande carte.
+- 🧱 Construction mur/rampe/plateforme, menu DEV complet (F10).
 
 ## Commandes
-ZQSD/WASD bouger · Souris viser · Clic tirer · 1/2/3 armes · R recharger ·
-E coffre · F voiture · Espace sauter · Shift courir · H soin · G bouclier ·
-B mur · C dash · J missions · K magasin · L pouvoirs · F10 menu DEV.
-Téléphone : joystick et boutons tactiles, pouvoirs inclus.
+ZQSD/WASD bouger · Souris viser · Clic tirer · Molette/Tab armes ·
+R recharger · N grenade · I potion · H soin · G bouclier · B construire ·
+V type de construction · C dash · U grappin · Y danse · P ping · O photo ·
+E coffre/ravitaillement · F voiture · Shift courir/boost · Espace sauter ·
+J missions · K magasin · L pouvoirs · M carte · F10 menu DEV.
+Téléphone : joystick et boutons tactiles complets.
 
 Une connexion internet est nécessaire pour charger le moteur 3D (Three.js).
+Progression sauvegardée localement sur l'appareil.
