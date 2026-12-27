@@ -1,4 +1,4 @@
-# 🌐 Battle Island 1.00 — Mettre le multijoueur en ligne
+# 🌐 Battle Island Largny 1.00 — Mettre le multijoueur en ligne
 
 ★ Créé par Willem Leopold ★ · © 2026 Willem Leopold
 
@@ -12,7 +12,7 @@ classement synchronisés en temps réel, jusqu'à 20 joueurs par salon.
 
 1. Crée un compte sur https://render.com (connexion avec GitHub possible).
 2. Clique **New +** → **Web Service**.
-3. Connecte ton GitHub et choisis le dépôt **Kaboom972/Battle-Island**
+3. Connecte ton GitHub et choisis le dépôt **Kaboom972/Battle-Island-Largny**
    (il peut rester privé, Render demande juste l'autorisation d'accès).
 4. Render détecte `render.yaml` : laisse les réglages proposés
    (Node, build `npm install`, start `npm start`, plan **Free**).
@@ -55,7 +55,7 @@ Dans le lobby, colle l'adresse de ton serveur dans le champ
 ## Vérifier que le serveur tourne
 
 Ouvre `https://TON-ADRESSE/health` : tu dois voir
-`{"ok":true,"game":"Battle Island 1.00",...}`.
+`{"ok":true,"game":"Battle Island Largny 1.00",...}`.
 
 ## Sécurité intégrée
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Battle Island 1.00 — Créé par Willem Leopold</title>
-<meta name="description" content="Battle Island 1.00 : missions, magasin de skins, boss et pouvoirs spéciaux. Créé par Willem Leopold.">
+<title>Battle Island Largny 1.00 — Créé par Willem Leopold</title>
+<meta name="description" content="Battle Island Largny 1.00 : missions, magasin de skins, boss et pouvoirs spéciaux. Créé par Willem Leopold.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#87c8ed;font-family:system-ui,Arial;color:white}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #123}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87c8ed;font-family:sy
 #devMenu .close{background:#d94b55;color:white}
 button{border:0;border-radius:10px;padding:13px 22px;font-weight:800;font-size:16px;background:#ffca28;color:#1b2633;cursor:pointer}
 small{opacity:.8}
-/* Battle Island 1.00 — missions, magasin, boss, pouvoirs · © 2026 Willem Leopold */
+/* Battle Island Largny 1.00 — missions, magasin, boss, pouvoirs · © 2026 Willem Leopold */
 #menuButtons{position:fixed;left:14px;top:118px;z-index:6;display:none;gap:7px;flex-wrap:wrap;max-width:330px}
 #menuButtons button{padding:9px 12px;font-size:14px;background:#102334dd;color:white;border:1px solid #ffffff77}
 #missionTracker{position:absolute;left:14px;top:166px;width:248px;font-size:13px;line-height:1.45}
@@ -78,7 +78,7 @@ small{opacity:.8}
 </head>
 <body>
 <div id="start"><div class="card">
-<h1>🏝️ BATTLE ISLAND <small>1.00</small></h1>
+<h1>🏝️ BATTLE ISLAND LARGNY <small>1.00</small></h1>
 <p class="creator">★ Créé par Willem Leopold ★</p>
 <p>Battle Royale 3D : <b>missions</b>, <b>skins</b>, <b>boss</b>, <b>pouvoirs</b>, modes, météo, événements, compagnon et plein de fonctions !</p>
 <p><b>ZQSD / WASD</b> : bouger · <b>Souris</b> : regarder · <b>Clic gauche</b> : tirer<br><b>Espace</b> : sauter · <b>Shift</b> : courir · <b>4-0</b> : pouvoirs · <b>Molette</b> : armes</p>
@@ -103,7 +103,7 @@ small{opacity:.8}
 </div>
 <div style="background:#071a2acc;border-radius:12px;padding:12px;margin:12px 0;text-align:left">
 <b>🌐 MULTIJOUEUR EN LIGNE</b>
-<p style="margin:8px 0"><small>Entre l'adresse de ton serveur Battle Island et un code de salon, puis partage le code à tes amis. Même code = même partie.</small></p>
+<p style="margin:8px 0"><small>Entre l'adresse de ton serveur Battle Island Largny et un code de salon, puis partage le code à tes amis. Même code = même partie.</small></p>
 <div style="display:flex;gap:7px;flex-wrap:wrap">
 <input id="serverUrl" placeholder="Adresse du serveur (https://…)" style="flex:2;min-width:190px;padding:10px;border-radius:8px">
 <input id="roomCode" maxlength="12" value="ILE" placeholder="Code salon" style="flex:1;min-width:95px;padding:10px;border-radius:8px;text-transform:uppercase">
@@ -130,7 +130,7 @@ small{opacity:.8}
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2 id="panelTitle">🎯 Missions</h2><p class="sub" id="panelSub"></p></div><button id="panelClose" style="background:#d94b55;color:white;padding:10px 15px">✕ Fermer</button></div>
  <div class="panelTabs"><button data-panel="missions">🎯 Missions</button><button data-panel="shop">🛍️ Magasin</button><button data-panel="powers">⚡ Pouvoirs</button><button data-panel="weapons">🔫 Armes</button><button data-panel="modes">🎮 Modes</button><button data-panel="upgrades">🛠️ Améliorations</button><button data-panel="bonus">🎁 Bonus</button><button data-panel="stats">🏆 Succès & stats</button><button data-panel="settings">⚙️ Réglages</button></div>
  <div id="panelContent"></div>
- <p><small>★ Créé par Willem Leopold ★ · Battle Island 1.00 · © 2026 Willem Leopold</small></p>
+ <p><small>★ Créé par Willem Leopold ★ · Battle Island Largny 1.00 · © 2026 Willem Leopold</small></p>
 </div></div>
 <div id="devMenu">
  <h2>🛠️ MENU DEV</h2>
@@ -168,7 +168,7 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { io } from 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.esm.min.js';
 
 /* ============================================================
-   BATTLE ISLAND 1.00 — ★ Créé par Willem Leopold ★
+   BATTLE ISLAND LARGNY 1.00 — ★ Créé par Willem Leopold ★
    © 2026 Willem Leopold — Tous droits réservés.
    Missions · Magasin de skins · Boss · Pouvoirs spéciaux
    ============================================================ */
@@ -180,7 +180,7 @@ const SKINS=[
  {id:'robot',name:'Robot',icon:'🤖',rarity:'Rare',price:750,color:0x9b59b6,accent:0x37d67a,css:'linear-gradient(135deg,#9b59b6,#4a235a)',desc:'Blindage violet, circuits verts.'},
  {id:'pirate',name:'Capitaine Pirate',icon:'🏴‍☠️',rarity:'Rare',price:900,color:0x7a3b1e,accent:0xffca28,css:'linear-gradient(135deg,#7a3b1e,#2b1408)',desc:'Le trésor de l\u2019île sera à lui.'},
  {id:'glace',name:'Guerrier de Glace',icon:'❄️',rarity:'Épique',price:1400,color:0x7fd4f2,accent:0xffffff,css:'linear-gradient(135deg,#7fd4f2,#1c6f9e)',desc:'Une aura glacée suit chacun de ses pas.'},
- {id:'lave',name:'Seigneur de Lave',icon:'🌋',rarity:'Épique',price:1800,color:0xd83c1e,accent:0xffb03a,css:'linear-gradient(135deg,#d83c1e,#571207)',desc:'Né dans le volcan de Battle Island.'},
+ {id:'lave',name:'Seigneur de Lave',icon:'🌋',rarity:'Épique',price:1800,color:0xd83c1e,accent:0xffb03a,css:'linear-gradient(135deg,#d83c1e,#571207)',desc:'Né dans le volcan de Battle Island Largny.'},
  {id:'dragon',name:'Dragon Légendaire',icon:'🐉',rarity:'Légendaire',price:3000,color:0x8c35d6,accent:0xffca28,css:'linear-gradient(135deg,#8c35d6,#2c0a4d)',desc:'Écailles violettes et aura dorée.'},
  {id:'phenix',name:'Phénix Légendaire',icon:'🔥',rarity:'Légendaire',price:4000,color:0xe85a24,accent:0xffd84a,css:'linear-gradient(135deg,#e85a24,#7a1c05)',desc:'Il renaît de ses cendres, en feu.'},
  {id:'cosmique',name:'Chevalier Cosmique',icon:'🌌',rarity:'Légendaire',price:5500,color:0x28b9d1,accent:0xb46bff,css:'linear-gradient(135deg,#28b9d1,#1b0f4d)',desc:'Armure d\u2019étoiles, cape de galaxie.'},
@@ -322,7 +322,7 @@ const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(30,55,20); 
 
 const controls=new PointerLockControls(camera,document.body);
 
-// ===== Multijoueur temps réel (serveur Battle Island) =====
+// ===== Multijoueur temps réel (serveur Battle Island Largny) =====
 const params=new URLSearchParams(location.search);
 let socket=null, remotePlayers=new Map(), networkTick=0, multiplayerRoom='', pendingSpawn=null, onlinePlayers=[];
 function normalizeServerUrl(raw){
@@ -620,7 +620,7 @@ function usePotion(){if(!gameStarted||ended||panelOpen)return;if(player.potions<
 function useGrapple(){if(!gameStarted||ended||panelOpen)return;if(grappleCooldown>0){notify('🪝 Grappin en recharge : '+Math.ceil(grappleCooldown)+' s');return;}grappleCooldown=6;const dir=new THREE.Vector3();camera.getWorldDirection(dir);spawnEffect(camera.position.clone().addScaledVector(dir,8),0xffca28,4,.7);camera.position.addScaledVector(dir,13);player.vel.y=Math.max(player.vel.y,7);player.onGround=false;const lim=88,d=Math.hypot(camera.position.x,camera.position.z);if(d>lim){camera.position.x*=lim/d;camera.position.z*=lim/d;}notify('🪝 Grappin !');sfx('jump');}
 function doEmote(){if(!gameStarted||ended)return;emoteUntil=elapsed+2.2;notify('💃 Danse de la victoire !');addFeed('💃 '+(save.settings.playerName||'Willem')+' danse');sfx('victory');spawnEffect(camera.position,selectedSkin().accent,6,1.2);}
 function doPing(){if(!gameStarted||ended)return;const dir=new THREE.Vector3();camera.getWorldDirection(dir);const pos=camera.position.clone().addScaledVector(dir,18);pos.y=.3;spawnEffect(pos,0xffe34d,7,1.4);addFeed('📍 Ping de '+(save.settings.playerName||'Willem'));notify('📍 Ping placé');sfx('pickup');}
-function takePhoto(){try{renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Battle-Island-photo.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notify('📸 Photo sauvegardée');});}catch(e){notify('📸 Photo impossible sur cet appareil');}}
+function takePhoto(){try{renderer.render(scene,camera);renderer.domElement.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Battle-Island-Largny-photo.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notify('📸 Photo sauvegardée');});}catch(e){notify('📸 Photo impossible sur cet appareil');}}
 function toggleFullscreen(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}catch(e){}}
 function collectPickup(pk){pk.taken=true;scene.remove(pk.g);sfx('pickup');const type=pk.type;if(type==='pieces'){const n=addCoins(40);notify('💰 +'+n+' pièces');}else if(type==='vie'){player.hp=Math.min(player.maxHp,player.hp+30);notify('💚 +30 PV');}else if(type==='bouclier'){player.shield=Math.min(100,player.shield+35);notify('🛡️ +35 bouclier');}else if(type==='energie'){player.energy=100;notify('⚡ Énergie pleine');}else if(type==='grenade'){player.grenades++;save.inventory.grenades=player.grenades;notify('💣 +1 grenade');}else if(type==='potion'){player.potions++;save.inventory.potions=player.potions;notify('🧪 +1 potion');}else if(type==='munitions'){weaponDefs.forEach((w,i)=>{if(w.mag!==Infinity)reserves[i]+=w.mag;});notify('🔫 Munitions pour toutes tes armes');}saveGame();updateHud();}
 function spawnAirdrop(){const a=Math.random()*Math.PI*2,r=15+Math.random()*45;const g=new THREE.Group();const box=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.6,2.2),new THREE.MeshStandardMaterial({color:0x2776bd,emissive:0x36c8ff,emissiveIntensity:.35}));box.position.y=1;g.add(box);const canopyDrop=new THREE.Mesh(new THREE.SphereGeometry(2.4,16,9,0,Math.PI*2,0,Math.PI/2),mat(0xffca28));canopyDrop.position.y=3.4;g.add(canopyDrop);const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,45,10,1,true),new THREE.MeshBasicMaterial({color:0xffe34d,transparent:true,opacity:.28,side:THREE.DoubleSide}));beacon.position.y=22;g.add(beacon);g.position.set(Math.cos(a)*r,32,Math.sin(a)*r);scene.add(g);airdrops.push({g,landed:false,opened:false});notify('🪂 Ravitaillement aérien en approche ! Regarde la mini-carte');addFeed('🪂 Ravitaillement aérien');sfx('boss');}
@@ -660,11 +660,11 @@ function renderExtraPanel(){
   const today=dayKey(),bonusReady=save.bonus.lastClaim!==today,wheelReady=save.wheel.date!==today;
   content.innerHTML=`<div class="grid"><div class="cardItem"><div class="skinPreview" style="background:linear-gradient(135deg,#f2a65a,#7a1c05)">📅</div><h3>Bonus quotidien</h3><p>Série actuelle : ${save.bonus.streak} jour(s). Récompense : 💰 ${dailyBonusReward(save.bonus.streak+1)}</p><button class="buyBtn" id="claimDailyBonus" ${bonusReady?'':'disabled'}>${bonusReady?'🎁 Réclamer':'✅ Déjà réclamé aujourd\u2019hui'}</button></div>
   <div class="cardItem"><div class="skinPreview" style="background:linear-gradient(135deg,#8c35d6,#2c0a4d)">🎡</div><h3>Roue de la chance</h3><p>Un tour gratuit par jour : pièces, grenades, potions ou gros lot.</p><button class="buyBtn" id="spinWheel" ${wheelReady?'':'disabled'}>${wheelReady?'🎡 Tourner la roue':'✅ Déjà tournée aujourd\u2019hui'}</button></div></div>
-  <h3>🎟️ Pass Battle Island</h3>`+PASS_REWARDS.slice(1).map((coins,i)=>{const lvl=i+1,claimed=save.passClaimed[lvl],ready=player.level>=lvl&&!claimed;return `<div class="missionRow"><div style="font-size:28px">${claimed?'✅':ready?'🎁':'🔒'}</div><div class="grow"><b>Niveau ${lvl}</b><br><small>Récompense : 💰 ${coins.toLocaleString('fr-FR')} pièces</small></div><button class="claimBtn" data-pass="${lvl}" ${ready?'':'disabled'}>${claimed?'Réclamé':ready?'Réclamer':'Niveau '+lvl+' requis'}</button></div>`;}).join('');
+  <h3>🎟️ Pass Battle Island Largny</h3>`+PASS_REWARDS.slice(1).map((coins,i)=>{const lvl=i+1,claimed=save.passClaimed[lvl],ready=player.level>=lvl&&!claimed;return `<div class="missionRow"><div style="font-size:28px">${claimed?'✅':ready?'🎁':'🔒'}</div><div class="grow"><b>Niveau ${lvl}</b><br><small>Récompense : 💰 ${coins.toLocaleString('fr-FR')} pièces</small></div><button class="claimBtn" data-pass="${lvl}" ${ready?'':'disabled'}>${claimed?'Réclamé':ready?'Réclamer':'Niveau '+lvl+' requis'}</button></div>`;}).join('');
   const bonusBtn=document.getElementById('claimDailyBonus');if(bonusBtn)bonusBtn.onclick=()=>{const yesterday=dayKey(new Date(Date.now()-86400000));save.bonus.streak=save.bonus.lastClaim===yesterday?save.bonus.streak+1:1;save.bonus.lastClaim=today;const reward=dailyBonusReward(save.bonus.streak);save.coins+=reward;money=save.coins;save.stats.coinsEarned+=reward;saveGame();sfx('victory');notify('📅 Bonus quotidien : +'+reward+' pièces (série '+save.bonus.streak+')');renderPanel();updateHud();refreshLobby();};
   const wheelBtn=document.getElementById('spinWheel');if(wheelBtn)wheelBtn.onclick=()=>{save.wheel.date=today;const prizes=[{label:'💰 150 pièces',coins:150},{label:'💰 400 pièces',coins:400},{label:'💣 3 grenades',grenades:3},{label:'🧪 2 potions',potions:2},{label:'💰 1 000 pièces',coins:1000},{label:'🎰 GROS LOT : 2 500 pièces',coins:2500}];const prize=prizes[Math.floor(Math.random()*prizes.length)];if(prize.coins){save.coins+=prize.coins;money=save.coins;save.stats.coinsEarned+=prize.coins;}if(prize.grenades){player.grenades+=prize.grenades;save.inventory.grenades=player.grenades;}if(prize.potions){player.potions+=prize.potions;save.inventory.potions=player.potions;}saveGame();sfx('victory');notify('🎡 Roue de la chance : '+prize.label+' !');renderPanel();updateHud();refreshLobby();};
   content.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>{const lvl=Number(b.dataset.pass);if(player.level<lvl||save.passClaimed[lvl])return;save.passClaimed[lvl]=true;const reward=passReward(lvl);save.coins+=reward;money=save.coins;save.stats.coinsEarned+=reward;saveGame();sfx('victory');notify('🎟️ Pass niveau '+lvl+' : +'+reward+' pièces');renderPanel();updateHud();refreshLobby();});
- }else if(currentPanel==='stats'){title.textContent='🏆 Succès et statistiques';sub.textContent='Ta progression complète sur Battle Island.';
+ }else if(currentPanel==='stats'){title.textContent='🏆 Succès et statistiques';sub.textContent='Ta progression complète sur Battle Island Largny.';
   const st=save.stats,precision=st.shots?Math.round(st.hits/st.shots*100):0;
   const boxes=[['🎮 Parties',st.games],['🏆 Victoires',st.victories],['🎯 Éliminations',st.kills],['👹 Boss vaincus',st.bosses],['🧰 Coffres',st.chests],['🔭 Précision',precision+' %'],['💥 Dégâts',st.damageDealt.toLocaleString('fr-FR')],['⏱️ Temps joué',Math.floor(st.playTime/60)+' min'],['🔥 Record éliminations',st.bestKills],['💰 Pièces gagnées',st.coinsEarned.toLocaleString('fr-FR')],['⭐ Niveau',player.level],['🎨 Skins',save.ownedSkins.length+'/'+SKINS.length]];
   content.innerHTML='<div class="statGrid">'+boxes.map(([label,value])=>`<div class="statBox"><b>${value}</b>${label}</div>`).join('')+'</div><h3>🏅 Succès</h3>'
@@ -689,7 +689,7 @@ function renderExtraPanel(){
   bind('setCrosshair',el=>save.settings.crosshair=el.value);
   bind('setFps',el=>save.settings.showFps=el.checked);
   document.getElementById('setFullscreen').onclick=toggleFullscreen;
-  document.getElementById('exportSave').onclick=()=>{const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Battle-Island-sauvegarde.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notify('💾 Sauvegarde exportée');};
+  document.getElementById('exportSave').onclick=()=>{const blob=new Blob([JSON.stringify(save,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Battle-Island-Largny-sauvegarde.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);notify('💾 Sauvegarde exportée');};
   const fileInput=document.getElementById('importFile');
   document.getElementById('importSave').onclick=()=>fileInput.click();
   fileInput.onchange=()=>{const file=fileInput.files[0];if(!file)return;file.text().then(text=>{try{save=normalizeSave(JSON.parse(text));money=save.coins;player.level=save.level;player.xp=save.xp;player.grenades=save.inventory.grenades;player.potions=save.inventory.potions;saveGame();applySettings();applySkinToAvatar();buildAccessory();buildPet();renderPowerBar();renderMissionTracker();notify('📂 Sauvegarde importée !');renderPanel();updateHud();}catch(e){notify('❌ Fichier de sauvegarde invalide');}});};

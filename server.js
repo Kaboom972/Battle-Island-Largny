@@ -1,5 +1,5 @@
 /*
- * Battle Island 1.00 — Serveur multijoueur
+ * Battle Island Largny 1.00 — Serveur multijoueur
  * ★ Créé par Willem Leopold ★
  * © 2026 Willem Leopold — Tous droits réservés.
  *
@@ -51,14 +51,14 @@ const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, game: 'Battle Island 1.00', creator: 'Willem Leopold', players: io.engine.clientsCount }));
+    res.end(JSON.stringify({ ok: true, game: 'Battle Island Largny 1.00', creator: 'Willem Leopold', players: io.engine.clientsCount }));
     return;
   }
   if (url === '/' || url === '/index.html') {
     const file = gameFile();
     if (!file) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Battle Island : index.html introuvable à côté de server.js');
+      res.end('Battle Island Largny : index.html introuvable à côté de server.js');
       return;
     }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -243,6 +243,6 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log('🏝️ Battle Island 1.00 — serveur multijoueur de Willem Leopold');
+  console.log('🏝️ Battle Island Largny 1.00 — serveur multijoueur de Willem Leopold');
   console.log('Écoute sur le port ' + PORT + ' — ouvre http://localhost:' + PORT);
 });

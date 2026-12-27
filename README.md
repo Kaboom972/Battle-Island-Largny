@@ -1,4 +1,4 @@
-# 🏝️ Battle Island 1.00
+# 🏝️ Battle Island Largny 1.00
 
 ★ Créé par Willem Leopold ★
 © 2026 Willem Leopold — Tous droits réservés.
