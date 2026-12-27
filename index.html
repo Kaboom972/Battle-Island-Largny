@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Battle Island Largny 1.00 — Créé par Willem Leopold</title>
-<meta name="description" content="Battle Island Largny 1.00 : missions, magasin de skins, boss et pouvoirs spéciaux. Créé par Willem Leopold.">
+<title>Battle Island Largny 1.00 — Créé par Kaboom972</title>
+<meta name="description" content="Battle Island Largny 1.00 : missions, magasin de skins, boss et pouvoirs spéciaux. Créé par Kaboom972.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#87c8ed;font-family:system-ui,Arial;color:white}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #123}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#87c8ed;font-family:sy
 #devMenu .close{background:#d94b55;color:white}
 button{border:0;border-radius:10px;padding:13px 22px;font-weight:800;font-size:16px;background:#ffca28;color:#1b2633;cursor:pointer}
 small{opacity:.8}
-/* Battle Island Largny 1.00 — missions, magasin, boss, pouvoirs · © 2026 Willem Leopold */
+/* Battle Island Largny 1.00 — missions, magasin, boss, pouvoirs · © 2026 Kaboom972 */
 #menuButtons{position:fixed;left:14px;top:118px;z-index:6;display:none;gap:7px;flex-wrap:wrap;max-width:330px}
 #menuButtons button{padding:9px 12px;font-size:14px;background:#102334dd;color:white;border:1px solid #ffffff77}
 #missionTracker{position:absolute;left:14px;top:166px;width:248px;font-size:13px;line-height:1.45}
@@ -79,7 +79,7 @@ small{opacity:.8}
 <body>
 <div id="start"><div class="card">
 <h1>🏝️ BATTLE ISLAND LARGNY <small>1.00</small></h1>
-<p class="creator">★ Créé par Willem Leopold ★</p>
+<p class="creator">★ Créé par Kaboom972 ★</p>
 <p>Battle Royale 3D : <b>missions</b>, <b>skins</b>, <b>boss</b>, <b>pouvoirs</b>, modes, météo, événements, compagnon et plein de fonctions !</p>
 <p><b>ZQSD / WASD</b> : bouger · <b>Souris</b> : regarder · <b>Clic gauche</b> : tirer<br><b>Espace</b> : sauter · <b>Shift</b> : courir · <b>4-0</b> : pouvoirs · <b>Molette</b> : armes</p>
 <p>💰 <b id="lobbyCoins">0</b> pièces · ⭐ Niveau <b id="lobbyLevel">1</b> · 🎨 Skin : <b id="lobbySkin">Explorateur</b></p>
@@ -116,7 +116,7 @@ small{opacity:.8}
 </div>
 <button id="resumeMatch" style="display:none;background:linear-gradient(135deg,#1d9e57,#0f6e3c);margin-bottom:10px">💾 REPRENDRE MA PARTIE</button>
 <p id="resumeInfo" style="display:none;margin:0 0 12px"><small></small> <button id="deleteMatch" style="padding:4px 10px;font-size:12px">🗑️ Effacer la sauvegarde</button></p>
-<button id="play">LANCER LA PARTIE</button><p><small>💾 Ta partie en cours est sauvegardée automatiquement : ferme le jeu et reprends-la plus tard avec le bouton vert du lobby.<br>© 2026 Willem Leopold — Tous droits réservés · Version 1.00</small></p>
+<button id="play">LANCER LA PARTIE</button><p><small>💾 Ta partie en cours est sauvegardée automatiquement : ferme le jeu et reprends-la plus tard avec le bouton vert du lobby.<br>© 2026 Kaboom972 — Tous droits réservés · Version 1.00</small></p>
 </div></div>
 <div id="hud">
  <div id="top"><div class="panel bars">❤️ <b id="hp">100</b><span class="miniBar"><div id="hpFill" style="width:100%"></div></span></div><div class="panel">🎯 Éliminations : <b id="kills">0</b></div><div class="panel">👥 En vie : <b id="alive">12</b></div><div class="panel">🔫 Arme : <b id="weapon">Pistolet</b> · Munitions : <b id="ammo">∞</b></div><div class="panel">🧰 Coffres : <b id="chests">0</b></div><div class="panel">🚗 Véhicule : <b id="carstate">À pied</b></div></div>
@@ -132,7 +132,7 @@ small{opacity:.8}
  <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2 id="panelTitle">🎯 Missions</h2><p class="sub" id="panelSub"></p></div><button id="panelClose" style="background:#d94b55;color:white;padding:10px 15px">✕ Fermer</button></div>
  <div class="panelTabs"><button data-panel="missions">🎯 Missions</button><button data-panel="shop">🛍️ Magasin</button><button data-panel="powers">⚡ Pouvoirs</button><button data-panel="weapons">🔫 Armes</button><button data-panel="modes">🎮 Modes</button><button data-panel="upgrades">🛠️ Améliorations</button><button data-panel="bonus">🎁 Bonus</button><button data-panel="stats">🏆 Succès & stats</button><button data-panel="settings">⚙️ Réglages</button></div>
  <div id="panelContent"></div>
- <p><small>★ Créé par Willem Leopold ★ · Battle Island Largny 1.00 · © 2026 Willem Leopold</small></p>
+ <p><small>★ Créé par Kaboom972 ★ · Battle Island Largny 1.00 · © 2026 Kaboom972</small></p>
 </div></div>
 <div id="devMenu">
  <h2>🛠️ MENU DEV</h2>
@@ -170,8 +170,8 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 import { io } from 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.esm.min.js';
 
 /* ============================================================
-   BATTLE ISLAND LARGNY 1.00 — ★ Créé par Willem Leopold ★
-   © 2026 Willem Leopold — Tous droits réservés.
+   BATTLE ISLAND LARGNY 1.00 — ★ Créé par Kaboom972 ★
+   © 2026 Kaboom972 — Tous droits réservés.
    Missions · Magasin de skins · Boss · Pouvoirs spéciaux
    ============================================================ */
 // === LOGIQUE PURE (testable sans navigateur) ===

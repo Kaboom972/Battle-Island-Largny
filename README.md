@@ -1,7 +1,7 @@
 # 🏝️ Battle Island Largny 1.00
 
-★ Créé par Willem Leopold ★
-© 2026 Willem Leopold — Tous droits réservés.
+★ Créé par Kaboom972 ★
+© 2026 Kaboom972 — Tous droits réservés.
 
 ## 🎮 Jouer maintenant (gratuit, dans le navigateur)
 

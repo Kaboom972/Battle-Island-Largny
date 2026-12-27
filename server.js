@@ -1,7 +1,7 @@
 /*
  * Battle Island Largny 1.00 — Serveur multijoueur
- * ★ Créé par Willem Leopold ★
- * © 2026 Willem Leopold — Tous droits réservés.
+ * ★ Créé par Kaboom972 ★
+ * © 2026 Kaboom972 — Tous droits réservés.
  *
  * Sert le jeu (index.html) et synchronise les joueurs en temps réel :
  * salons par code, positions, skins, tirs, dégâts, éliminations,
@@ -51,7 +51,7 @@ const server = http.createServer((req, res) => {
   const url = (req.url || '/').split('?')[0];
   if (url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: true, game: 'Battle Island Largny 1.00', creator: 'Willem Leopold', players: io.engine.clientsCount }));
+    res.end(JSON.stringify({ ok: true, game: 'Battle Island Largny 1.00', creator: 'Kaboom972', players: io.engine.clientsCount }));
     return;
   }
   if (url === '/' || url === '/index.html') {
@@ -243,6 +243,6 @@ io.on('connection', (socket) => {
 });
 
 server.listen(PORT, () => {
-  console.log('🏝️ Battle Island Largny 1.00 — serveur multijoueur de Willem Leopold');
+  console.log('🏝️ Battle Island Largny 1.00 — serveur multijoueur de Kaboom972');
   console.log('Écoute sur le port ' + PORT + ' — ouvre http://localhost:' + PORT);
 });
