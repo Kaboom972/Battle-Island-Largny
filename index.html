@@ -101,12 +101,17 @@ small{opacity:.8}
 <label>Difficulté <select id="difficulty" style="padding:9px;border-radius:8px"><option value="facile">🟢 Facile</option><option value="normal">🟡 Normal</option><option value="difficile">🔴 Difficile</option><option value="legendaire">👑 Légendaire</option></select></label>
 </div>
 <div style="background:#071a2acc;border-radius:12px;padding:12px;margin:12px 0;text-align:left">
-<b>🧑‍🤝‍🧑 LOBBY BATTLE ISLAND</b>
-<p style="margin:8px 0"><span id="lobbyName">Willem</span> (toi) <span style="float:right">🟢 Prêt</span></p>
-<p style="margin:8px 0">Joueur 2 <span style="float:right">🟡 En attente</span></p>
-<p style="margin:8px 0">Joueur 3 <span style="float:right">🟡 En attente</span></p>
-<p style="margin:8px 0">Joueur 4 <span style="float:right">🟡 En attente</span></p>
-<small>Lobby en ligne : connecte le serveur Battle Island pour retrouver tes amis.</small>
+<b>🌐 MULTIJOUEUR EN LIGNE</b>
+<p style="margin:8px 0"><small>Entre l'adresse de ton serveur Battle Island et un code de salon, puis partage le code à tes amis. Même code = même partie.</small></p>
+<div style="display:flex;gap:7px;flex-wrap:wrap">
+<input id="serverUrl" placeholder="Adresse du serveur (https://…)" style="flex:2;min-width:190px;padding:10px;border-radius:8px">
+<input id="roomCode" maxlength="12" value="ILE" placeholder="Code salon" style="flex:1;min-width:95px;padding:10px;border-radius:8px;text-transform:uppercase">
+<button id="joinServer" style="padding:10px 14px;font-size:14px">Rejoindre le salon</button>
+</div>
+<p style="margin:9px 0">État : <b id="lobbyNetStatus">Hors ligne — partie solo contre les bots</b></p>
+<div id="lobbyPlayers"><p style="margin:6px 0"><span id="lobbyName2">Willem</span> (toi) <span style="float:right">🟢 Prêt</span></p></div>
+<div id="chatLog" style="max-height:92px;overflow:auto;background:#04101f99;border-radius:8px;padding:8px;margin:9px 0;font-size:13px;line-height:1.5"></div>
+<div style="display:flex;gap:7px"><input id="chatInput" maxlength="160" placeholder="Message aux joueurs du salon…" style="flex:1;padding:10px;border-radius:8px"><button id="sendChat" style="padding:10px 14px;font-size:14px">Envoyer</button></div>
 </div>
 <button id="play">LANCER LA PARTIE</button><p><small>Partie solo avec bots et boss — le lobby en ligne sera activé avec un serveur dédié.<br>© 2026 Willem Leopold — Tous droits réservés · Version 1.00</small></p>
 </div></div>
@@ -255,7 +260,7 @@ const DAILY_POOL=[
 ];
 function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function dailyMissionsFor(key){let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;const pool=[...DAILY_POOL],out=[];while(out.length<3&&pool.length){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0]);}return out;}
-function defaultSave(){return {coins:250,level:1,xp:0,ownedSkins:['explorateur'],selectedSkin:'explorateur',ownedPowers:['nova'],career:{},daily:{date:dayKey(),progress:{},claimed:{}},stats:{kills:0,chests:0,bosses:0,victories:0,games:0,shots:0,hits:0,playTime:0,bestKills:0,coinsEarned:0,grenadesThrown:0,damageDealt:0},settings:{playerName:'Willem',volume:.7,sensitivity:1,quality:'auto',showFps:false,crosshair:'#ffffff'},mode:'classique',difficulty:'normal',upgrades:{hp:0,speed:0,damage:0,energy:0,luck:0},inventory:{grenades:3,potions:1},ownedAccessories:['aucun'],selectedAccessory:'aucun',ownedPets:['aucun'],selectedPet:'aucun',achievements:{},history:[],bonus:{lastClaim:'',streak:0},wheel:{date:''},passClaimed:{}};}
+function defaultSave(){return {coins:250,level:1,xp:0,ownedSkins:['explorateur'],selectedSkin:'explorateur',ownedPowers:['nova'],career:{},daily:{date:dayKey(),progress:{},claimed:{}},stats:{kills:0,chests:0,bosses:0,victories:0,games:0,shots:0,hits:0,playTime:0,bestKills:0,coinsEarned:0,grenadesThrown:0,damageDealt:0},settings:{playerName:'Willem',volume:.7,sensitivity:1,quality:'auto',showFps:false,crosshair:'#ffffff',serverUrl:'',roomCode:'ILE'},mode:'classique',difficulty:'normal',upgrades:{hp:0,speed:0,damage:0,energy:0,luck:0},inventory:{grenades:3,potions:1},ownedAccessories:['aucun'],selectedAccessory:'aucun',ownedPets:['aucun'],selectedPet:'aucun',achievements:{},history:[],bonus:{lastClaim:'',streak:0},wheel:{date:''},passClaimed:{}};}
 function normalizeSave(raw){const s=Object.assign(defaultSave(),raw||{});s.ownedSkins=[...new Set(['explorateur',...(s.ownedSkins||[])])].filter(id=>SKINS.some(k=>k.id===id));if(!s.ownedSkins.includes(s.selectedSkin))s.selectedSkin='explorateur';s.ownedPowers=[...new Set(['nova',...(s.ownedPowers||[])])].filter(id=>POWERS.some(p=>p.id===id));s.career=s.career||{};for(const m of CAREER_MISSIONS){const c=s.career[m.id]||{};s.career[m.id]={tier:Math.min(c.tier||0,m.targets.length),progress:Math.max(0,c.progress||0)};}if(!s.daily||s.daily.date!==dayKey())s.daily={date:dayKey(),progress:{},claimed:{}};s.daily.progress=s.daily.progress||{};s.daily.claimed=s.daily.claimed||{};s.stats=Object.assign(defaultSave().stats,s.stats||{});s.settings=Object.assign(defaultSave().settings,s.settings||{});if(!MODES[s.mode])s.mode='classique';if(!DIFFICULTIES[s.difficulty])s.difficulty='normal';s.upgrades=Object.assign(defaultSave().upgrades,s.upgrades||{});for(const k in s.upgrades)s.upgrades[k]=Math.max(0,Math.min(5,s.upgrades[k]||0));s.inventory=Object.assign(defaultSave().inventory,s.inventory||{});s.ownedAccessories=[...new Set(['aucun',...(s.ownedAccessories||[])])].filter(id=>ACCESSORIES.some(a=>a.id===id));if(!s.ownedAccessories.includes(s.selectedAccessory))s.selectedAccessory='aucun';s.ownedPets=[...new Set(['aucun',...(s.ownedPets||[])])].filter(id=>PETS.some(a=>a.id===id));if(!s.ownedPets.includes(s.selectedPet))s.selectedPet='aucun';s.achievements=s.achievements||{};s.history=Array.isArray(s.history)?s.history.slice(0,10):[];s.bonus=Object.assign(defaultSave().bonus,s.bonus||{});s.wheel=Object.assign(defaultSave().wheel,s.wheel||{});s.passClaimed=s.passClaimed||{};s.coins=Math.max(0,Math.floor(s.coins||0));s.level=Math.max(1,s.level||1);s.xp=Math.max(0,s.xp||0);return s;}
 function careerState(save,m){const c=save.career[m.id]||{tier:0,progress:0};const done=c.tier>=m.targets.length;return {tier:c.tier,progress:c.progress,target:done?m.targets[m.targets.length-1]:m.targets[c.tier],done,claimable:!done&&c.progress>=m.targets[c.tier],coins:done?0:m.coins[c.tier],xp:done?0:m.xp[c.tier]};}
 function applyMissionEvent(save,event,amount){amount=amount||1;let newly=[];for(const m of CAREER_MISSIONS){if(m.event!==event)continue;const st=careerState(save,m);if(st.done)continue;const before=st.claimable;if(event==='skins')save.career[m.id].progress=save.ownedSkins.length;else save.career[m.id].progress+=amount;if(!before&&careerState(save,m).claimable)newly.push(m.name);}for(const m of dailyMissionsFor(save.daily.date)){if(m.event!==event||save.daily.claimed[m.id])continue;const before=(save.daily.progress[m.id]||0)>=m.target;save.daily.progress[m.id]=(save.daily.progress[m.id]||0)+amount;if(!before&&save.daily.progress[m.id]>=m.target)newly.push(m.name);}return newly;}
@@ -280,42 +285,156 @@ const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(30,55,20); 
 
 const controls=new PointerLockControls(camera,document.body);
 
-// Connexion au serveur multijoueur (adresse configurable via ?server=).
+// ===== Multijoueur temps réel (serveur Battle Island) =====
 const params=new URLSearchParams(location.search);
-const SERVER_URL=params.get('server') || (location.hostname==='localhost'?'http://localhost:3000':location.origin);
-let socket=null, remotePlayers=new Map(), networkTick=0;
-function makeRemotePlayer(id, name){
+let socket=null, remotePlayers=new Map(), networkTick=0, multiplayerRoom='', pendingSpawn=null, onlinePlayers=[];
+function normalizeServerUrl(raw){
+ let url=String(raw||'').trim().replace(/\/+$/,'');
+ if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
+ return url;
+}
+function defaultServerUrl(){
+ if(params.get('server'))return normalizeServerUrl(params.get('server'));
+ if(save.settings.serverUrl)return normalizeServerUrl(save.settings.serverUrl);
+ if(location.hostname==='localhost'||location.hostname==='127.0.0.1')return 'http://localhost:3000';
+ if(/^https?:$/.test(location.protocol)&&!location.hostname.endsWith('github.io'))return location.origin;
+ return '';
+}
+function setNetStatus(text){
+ const a=document.getElementById('netStatus'),b=document.getElementById('lobbyNetStatus');
+ if(a)a.textContent=text;if(b)b.textContent=text;
+}
+function chatLog(text){
+ const log=document.getElementById('chatLog');
+ if(log){const div=document.createElement('div');div.textContent=text;log.appendChild(div);log.scrollTop=log.scrollHeight;}
+ addFeed(text);
+}
+function renderLobbyPlayers(){
+ const box=document.getElementById('lobbyPlayers');if(!box)return;
+ if(!onlinePlayers.length){box.innerHTML='<p style="margin:6px 0">'+esc(save.settings.playerName||'Willem')+' (toi) <span style="float:right">🟢 Prêt</span></p>';return;}
+ box.innerHTML=onlinePlayers.map(p=>'<p style="margin:6px 0">'+(p.alive?'🟢':'💀')+' '+esc(p.name)+(socket&&p.id===socket.id?' (toi)':'')+' <small>'+esc(p.skin||'')+'</small><span style="float:right">🎯 '+p.kills+' · ❤️ '+Math.max(0,Math.ceil(p.hp))+'</span></p>').join('');
+}
+function makeRemotePlayer(data){
  const group=new THREE.Group();
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),new THREE.MeshStandardMaterial({color:0x36c8ff,roughness:.7}));
- body.position.y=1.05;group.add(body);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),new THREE.MeshStandardMaterial({color:data.color||0x36c8ff,roughness:.7}));
+ body.position.y=1.05;body.castShadow=true;group.add(body);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),new THREE.MeshStandardMaterial({color:0xf0c6a4}));
  head.position.y=1.85;group.add(head);
- const label=document.createElement('div');label.textContent=name||'Joueur';label.style.cssText='position:fixed;color:white;font-weight:bold;text-shadow:0 2px 4px #000;pointer-events:none;display:none';
+ const label=document.createElement('div');
+ label.style.cssText='position:fixed;color:white;font-weight:bold;font-size:13px;text-shadow:0 2px 4px #000;pointer-events:none;display:none;transform:translate(-50%,-100%);z-index:3;white-space:nowrap';
  document.body.appendChild(label);
- scene.add(group);return {group,label,name};
+ group.position.set(data.x||0,data.y||0,data.z||0);
+ group.traverse(o=>{o.userData.remoteId=data.id;});
+ scene.add(group);
+ return {group,label,body,name:data.name,hp:data.hp,alive:data.alive,target:new THREE.Vector3(data.x||0,data.y||0,data.z||0),targetRy:data.ry||0};
+}
+function syncRemotePlayers(list){
+ onlinePlayers=list||[];
+ const ids=new Set(onlinePlayers.map(p=>p.id));
+ for(const [id,obj] of remotePlayers){if(!ids.has(id)){scene.remove(obj.group);obj.label.remove();remotePlayers.delete(id);}}
+ for(const p of onlinePlayers){
+  if(socket&&p.id===socket.id)continue;
+  let obj=remotePlayers.get(p.id);
+  if(!obj){obj=makeRemotePlayer(p);remotePlayers.set(p.id,obj);}
+  obj.name=p.name;obj.hp=p.hp;obj.alive=p.alive;
+  obj.target.set(p.x||0,p.y||0,p.z||0);obj.targetRy=p.ry||0;
+  obj.body.material.color.setHex(p.color||0x36c8ff);
+  obj.group.visible=p.alive!==false;
+ }
+ document.getElementById('onlineCount').textContent=String(Math.max(1,onlinePlayers.length));
+ renderLobbyPlayers();updateHud();
+}
+function updateRemotePlayers(dt){
+ for(const obj of remotePlayers.values()){
+  obj.group.position.lerp(obj.target,Math.min(1,dt*10));
+  obj.group.rotation.y=obj.targetRy;
+  const pos=obj.group.position.clone();pos.y+=2.55;pos.project(camera);
+  const visible=gameStarted&&obj.alive&&pos.z<1;
+  obj.label.style.display=visible?'block':'none';
+  if(visible){
+   obj.label.textContent=obj.name+' ❤️ '+Math.max(0,Math.ceil(obj.hp));
+   obj.label.style.left=((pos.x*.5+.5)*innerWidth)+'px';
+   obj.label.style.top=((-pos.y*.5+.5)*innerHeight)+'px';
+  }
+ }
 }
 function connectMultiplayer(){
+ const urlInput=document.getElementById('serverUrl'),roomInput=document.getElementById('roomCode');
+ const url=normalizeServerUrl(urlInput?urlInput.value:defaultServerUrl());
+ const room=(roomInput?roomInput.value:save.settings.roomCode||'ILE').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12)||'ILE';
+ if(urlInput)urlInput.value=url;
+ if(roomInput)roomInput.value=room;
+ save.settings.serverUrl=url;save.settings.roomCode=room;saveGame();
+ if(!url){setNetStatus('Serveur à configurer — partie solo contre les bots');return;}
+ setNetStatus('Connexion au serveur…');
+ if(socket)socket.disconnect();
  try{
-  socket=io(SERVER_URL,{transports:['websocket','polling'],timeout:5000});
-  socket.on('connect',()=>{document.getElementById('netStatus').textContent='Connecté';});
-  socket.on('connect_error',()=>{document.getElementById('netStatus').textContent='Indisponible';});
-  socket.on('disconnect',()=>{document.getElementById('netStatus').textContent='Déconnecté';});
-  socket.on('welcome',data=>{document.getElementById('onlineCount').textContent=data.count;});
-  socket.on('players',list=>{
-   const ids=new Set(list.map(p=>p.id));
-   for(const [id,obj] of remotePlayers){if(!ids.has(id)){scene.remove(obj.group);obj.label.remove();remotePlayers.delete(id);}}
-   for(const p of list){
-    if(p.id===socket.id)continue;
-    let obj=remotePlayers.get(p.id);
-    if(!obj){obj=makeRemotePlayer(p.id,p.name);remotePlayers.set(p.id,obj);}
-    obj.group.position.set(p.x,0,p.z);
-    obj.group.rotation.y=p.ry||0;
-   }
-   document.getElementById('onlineCount').textContent=String(list.length+1);
+  socket=io(url,{transports:['websocket','polling'],timeout:8000,reconnectionAttempts:5});
+  socket.on('connect',()=>{
+   setNetStatus('Connecté — salon '+room);
+   const skin=selectedSkin();
+   socket.emit('join',{name:save.settings.playerName||'Willem',room,skin:skin.name,color:skin.color});
   });
- }catch(e){document.getElementById('netStatus').textContent='Erreur';}
+  socket.on('connect_error',()=>setNetStatus('Serveur injoignable — vérifie l\u2019adresse'));
+  socket.on('disconnect',()=>{setNetStatus('Déconnecté du serveur');onlinePlayers=[];syncRemotePlayers([]);});
+  socket.on('joinError',data=>{setNetStatus('❌ '+(data.message||'Connexion refusée'));notify('❌ '+(data.message||'Connexion refusée'));});
+  socket.on('welcome',data=>{
+   multiplayerRoom=data.room;pendingSpawn=data.spawn;
+   setNetStatus('Connecté — salon '+data.room+' · '+data.count+' joueur(s)');
+   chatLog('🌐 Salon '+data.room+' rejoint. Partage ce code à tes amis !');
+   syncRemotePlayers(data.players);
+   if(gameStarted&&pendingSpawn){camera.position.set(pendingSpawn.x,1.7,pendingSpawn.z);pendingSpawn=null;}
+  });
+  socket.on('players',syncRemotePlayers);
+  socket.on('playerMoved',p=>{
+   const obj=remotePlayers.get(p.id);
+   if(obj){obj.target.set(p.x||0,p.y||0,p.z||0);obj.targetRy=p.ry||0;obj.name=p.name;obj.hp=p.hp;obj.alive=p.alive;obj.body.material.color.setHex(p.color||0x36c8ff);obj.group.visible=p.alive!==false;}
+   const listed=onlinePlayers.find(x=>x.id===p.id);if(listed)Object.assign(listed,p);
+  });
+  socket.on('playerDamaged',data=>{
+   const obj=remotePlayers.get(data.id);if(obj)obj.hp=data.hp;
+   const listed=onlinePlayers.find(x=>x.id===data.id);if(listed)listed.hp=data.hp;
+   renderLobbyPlayers();
+  });
+  socket.on('youDamaged',data=>{
+   damagePlayer(data.amount);
+   notify('💥 '+data.attackerName+' t\u2019a touché ('+data.weapon+')');
+  });
+  socket.on('playerKilled',data=>{
+   addFeed('🎯 '+data.killerName+' a éliminé '+data.victimName+' ('+data.weapon+')');
+   if(socket&&data.killerId===socket.id){
+    player.kills++;save.stats.kills++;save.stats.bestKills=Math.max(save.stats.bestKills,player.kills);
+    addCoins(60);gainXp(90);missionEvent('kill',1);sfx('kill');
+    notify('🎯 Tu as éliminé '+data.victimName+' ! +60 pièces');
+   }
+   if(socket&&data.victimId===socket.id){
+    player.hp=0;player.invulnerableUntil=elapsed+4;
+    notify('💀 Éliminé par '+data.killerName+' — réapparition dans 3 s');
+    sfx('hurt');
+   }
+   updateHud();
+  });
+  socket.on('respawn',data=>{
+   player.hp=data.hp||100;player.shield=Math.max(player.shield,50);player.energy=100;
+   player.invulnerableUntil=elapsed+2;
+   if(data.spawn)camera.position.set(data.spawn.x,1.7,data.spawn.z);
+   notify('✨ Tu réapparais sur l\u2019île !');sfx('victory');updateHud();
+  });
+  socket.on('explosion',data=>{
+   spawnEffect(new THREE.Vector3(data.x,.4,data.z),0xff8a3d,data.radius||8,.9);
+  });
+  socket.on('chat',data=>chatLog('💬 '+data.name+' : '+data.text));
+  socket.on('systemMessage',data=>chatLog(data.text));
+ }catch(e){setNetStatus('Erreur de connexion au serveur');}
 }
-connectMultiplayer();
+function sendChatMessage(){
+ const input=document.getElementById('chatInput');
+ const text=input?input.value.trim():'';
+ if(!text)return;
+ if(!socket||!socket.connected){notify('🌐 Rejoins d\u2019abord un salon multijoueur');return;}
+ socket.emit('chat',{text});
+ if(input)input.value='';
+}
 
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
 const grass=mat(0x4f9b4d), sand=mat(0xd8c17d), trunk=mat(0x765034), leaves=mat(0x247344);
@@ -427,7 +546,7 @@ function grantAchievements(){const r=checkAchievements(save);if(r.newly.length){
 function addCoins(n,applyMul=true){const actual=applyMul?Math.round(n*rewardMul*(elapsed<goldenUntil?2:1)):n;money+=actual;save.coins=money;if(actual>0)save.stats.coinsEarned+=actual;saveGame();refreshLobby();updateHud();return actual;}
 function gainXp(n){player.xp+=n;sfx('pickup');let leveled=false;while(player.xp>=player.level*300){player.xp-=player.level*300;player.level++;leveled=true;player.hp=Math.min(player.maxHp,player.hp+25);player.energy=100;}save.xp=player.xp;save.level=player.level;saveGame();if(leveled)notify('⭐ Niveau '+player.level+' ! Nouveaux pouvoirs peut-être débloqués (touche L)');refreshLobby();updateHud();}
 function missionEvent(event,amount){const newly=applyMissionEvent(save,event,amount);saveGame();if(newly.length){notify('🎯 Mission terminée : '+newly.join(', ')+' — réclame ta récompense (J)');sfx('chest');}grantAchievements();renderMissionTracker();refreshLobby();if(panelOpen&&currentPanel==='missions')renderPanel();}
-function refreshLobby(){const nm=document.getElementById('lobbyName');if(nm)nm.textContent=save.settings.playerName||'Willem';const c=document.getElementById('lobbyCoins'),l=document.getElementById('lobbyLevel'),s=document.getElementById('lobbySkin'),b=document.getElementById('missionBadge');if(c)c.textContent=money.toLocaleString('fr-FR');if(l)l.textContent=player.level;if(s)s.textContent=selectedSkin().icon+' '+selectedSkin().name;const n=claimableCount(save);if(b){b.style.display=n?'inline-block':'none';b.textContent=n;}}
+function refreshLobby(){const nm=document.getElementById('lobbyName2');if(nm)nm.textContent=save.settings.playerName||'Willem';const c=document.getElementById('lobbyCoins'),l=document.getElementById('lobbyLevel'),s=document.getElementById('lobbySkin'),b=document.getElementById('missionBadge');if(c)c.textContent=money.toLocaleString('fr-FR');if(l)l.textContent=player.level;if(s)s.textContent=selectedSkin().icon+' '+selectedSkin().name;const n=claimableCount(save);if(b){b.style.display=n?'inline-block':'none';b.textContent=n;}}
 function renderMissionTracker(){const el=document.getElementById('missionTrackerList');if(!el)return;const items=[];for(const m of dailyMissionsFor(save.daily.date)){if(save.daily.claimed[m.id])continue;items.push({icon:m.icon,name:m.name,progress:Math.min(save.daily.progress[m.id]||0,m.target),target:m.target,claimable:(save.daily.progress[m.id]||0)>=m.target});}for(const m of CAREER_MISSIONS){const st=careerState(save,m);if(st.done)continue;items.push({icon:m.icon,name:m.name,progress:Math.min(st.progress,st.target),target:st.target,claimable:st.claimable});}items.sort((a,b)=>(b.claimable-a.claimable));el.innerHTML=items.slice(0,3).map(m=>`<div>${m.icon} ${m.name} <b>${m.progress}/${m.target}</b>${m.claimable?' ✅':''}<div class="bar"><div class="fill" style="width:${Math.min(100,m.progress/m.target*100)}%"></div></div></div>`).join('')||'<div>Toutes les missions sont terminées 🏆</div>';}
 function damagePlayer(amount){if(ended||elapsed<player.invulnerableUntil)return;const absorbed=Math.min(player.shield,amount);player.shield-=absorbed;player.hp-=amount-absorbed;const v=document.getElementById('damageVignette');if(v&&amount>=1){v.style.opacity='1';setTimeout(()=>v.style.opacity='0',220);sfx('hurt');}updateHud();}
 const effects=[],projectiles=[];
@@ -446,7 +565,7 @@ function spawnBoss(){if(activeBoss||bossesSpawned>=BOSS_DEFS.length||ended)retur
 function updateBossBar(){const bar=document.getElementById('bossBar');if(!activeBoss){bar.style.display='none';return;}bar.style.display='block';document.getElementById('bossName').textContent=activeBoss.name;document.getElementById('bossHpText').textContent=Math.max(0,Math.ceil(activeBoss.hp))+' / '+activeBoss.maxHp+' PV';document.getElementById('bossHpFill').style.width=Math.max(0,activeBoss.hp/activeBoss.maxHp*100)+'%';document.getElementById('bossPhase').textContent=activeBoss.phase===2?'🔥 PHASE 2 : le boss est enragé !':'⚠️ Évite ses projectiles et son attaque de zone';}
 function checkBossTriggers(){if(!gameStarted||ended||activeBoss||bossesSpawned>=BOSS_DEFS.length)return;const def=BOSS_DEFS[bossesSpawned];const botsAlive=bots.some(b=>b.alive);if(elapsed>=def.atTime*bossTimeMul||player.kills>=def.atKills||!botsAlive)spawnBoss();}
 function updateBoss(dt){bossQueueTimer=Math.max(0,bossQueueTimer-dt);if(!activeBoss){if(bossQueueTimer<=0)checkBossTriggers();return;}const b=activeBoss;if(b.phase===1&&b.hp<=b.maxHp/2){b.phase=2;b.speed*=1.35;notify('🔥 '+b.name+' entre en PHASE 2 !');spawnEffect(b.g.position,0xff3b57,9,1);updateBossBar();}const dx=camera.position.x-b.g.position.x,dz=camera.position.z-b.g.position.z,d=Math.hypot(dx,dz)||.001;let mx=0,mz=0;const frozen=elapsed<freezeUntil;if(frozen){mx=0;mz=0;}else if(d>9){mx=dx/d;mz=dz/d;}else if(d<5.5){mx=-dx/d*.6;mz=-dz/d*.6;}else{mx=(-dz/d)*b.strafe*.7;mz=(dx/d)*b.strafe*.7;}b.g.position.x+=mx*b.speed*dt;b.g.position.z+=mz*b.speed*dt;b.g.position.y=Math.sin(elapsed*2.2)*.18;b.g.lookAt(camera.position.x,0,camera.position.z);b.attack-=dt;b.special-=dt;if(!frozen&&elapsed>=invisUntil&&b.attack<=0&&d<42){const from=b.g.position.clone();from.y=3.2;const target=camera.position.clone();const vel=target.sub(from).normalize().multiplyScalar(b.phase===2?19:15);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),new THREE.MeshBasicMaterial({color:b.accent}));mesh.position.copy(from);scene.add(mesh);projectiles.push({mesh,vel,damage:b.damage,life:4});if(b.phase===2){const vel2=vel.clone();vel2.x+=2.2;const mesh2=mesh.clone();mesh2.position.copy(from);scene.add(mesh2);projectiles.push({mesh:mesh2,vel:vel2,damage:b.damage,life:4});}b.attack=b.phase===2?1.5:2.3;}if(!frozen&&b.special<=0){spawnEffect(b.g.position,0xff3b57,8,.8);if(d<11){damagePlayer(b.damage+8);notify('💥 Attaque de zone du boss !');}if(b.phase===2&&bots.filter(x=>x.alive).length<24){makeBot(20+bossesSpawned);notify('👹 Le boss appelle un renfort !');}b.special=b.phase===2?5:7;}if(Math.hypot(b.g.position.x,b.g.position.z)>zoneR)damageEnemy(b,dt*10,false);}
-function usePower(id){const power=POWERS.find(p=>p.id===id);if(!power||ended||panelOpen||!gameStarted)return;if(!save.ownedPowers.includes(id)){notify('🔒 '+power.name+' verrouillé — touche L pour le débloquer');return;}if(powerCooldowns[id]>0){notify(power.icon+' '+power.name+' en recharge : '+Math.ceil(powerCooldowns[id])+' s');return;}if(player.energy<power.energy){notify('⚡ Énergie insuffisante ('+Math.floor(player.energy)+'/'+power.energy+')');return;}player.energy-=power.energy;powerCooldowns[id]=power.cooldown;missionEvent('power',1);sfx('power');if(id==='nova'){spawnEffect(camera.position,0x36c8ff,15,1);let hit=0;for(const enemy of[...bots,activeBoss]){if(!enemy||!enemy.alive)continue;const d=enemy.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));if(d<15){hit++;damageEnemy(enemy,enemy.isBoss?90:70,true);if(!enemy.isBoss){const dir=enemy.g.position.clone().sub(camera.position);dir.y=0;dir.normalize();enemy.g.position.addScaledVector(dir,4);}}}notify('⚡ Nova Électrique ! '+hit+' ennemi(s) touché(s)');}else if(id==='dome'){player.invulnerableUntil=elapsed+5;player.shield=Math.min(100,player.shield+30);spawnEffect(camera.position,0x37d67a,5,1.2);notify('🛡️ Dôme Protecteur : invincible 5 s');}else if(id==='regen'){player.regenUntil=elapsed+6;spawnEffect(camera.position,0x37d67a,6,1.2);notify('💚 Régénération activée');}else if(id==='gel'){freezeUntil=elapsed+5;spawnEffect(camera.position,0x7fd4f2,16,1.2);notify('❄️ Gel Absolu : ennemis gelés 5 s');}
+function usePower(id){const power=POWERS.find(p=>p.id===id);if(!power||ended||panelOpen||!gameStarted)return;if(!save.ownedPowers.includes(id)){notify('🔒 '+power.name+' verrouillé — touche L pour le débloquer');return;}if(powerCooldowns[id]>0){notify(power.icon+' '+power.name+' en recharge : '+Math.ceil(powerCooldowns[id])+' s');return;}if(player.energy<power.energy){notify('⚡ Énergie insuffisante ('+Math.floor(player.energy)+'/'+power.energy+')');return;}player.energy-=power.energy;powerCooldowns[id]=power.cooldown;missionEvent('power',1);sfx('power');if(id==='nova'){spawnEffect(camera.position,0x36c8ff,15,1);if(socket&&socket.connected)socket.emit('areaDamage',{x:camera.position.x,z:camera.position.z,radius:15,damage:70,kind:'Pouvoir'});let hit=0;for(const enemy of[...bots,activeBoss]){if(!enemy||!enemy.alive)continue;const d=enemy.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));if(d<15){hit++;damageEnemy(enemy,enemy.isBoss?90:70,true);if(!enemy.isBoss){const dir=enemy.g.position.clone().sub(camera.position);dir.y=0;dir.normalize();enemy.g.position.addScaledVector(dir,4);}}}notify('⚡ Nova Électrique ! '+hit+' ennemi(s) touché(s)');}else if(id==='dome'){player.invulnerableUntil=elapsed+5;player.shield=Math.min(100,player.shield+30);spawnEffect(camera.position,0x37d67a,5,1.2);notify('🛡️ Dôme Protecteur : invincible 5 s');}else if(id==='regen'){player.regenUntil=elapsed+6;spawnEffect(camera.position,0x37d67a,6,1.2);notify('💚 Régénération activée');}else if(id==='gel'){freezeUntil=elapsed+5;spawnEffect(camera.position,0x7fd4f2,16,1.2);notify('❄️ Gel Absolu : ennemis gelés 5 s');}
 else if(id==='meteore'){const targets=[...bots.filter(b=>b.alive),...(activeBoss?[activeBoss]:[])].sort((a,b)=>a.g.position.distanceTo(camera.position)-b.g.position.distanceTo(camera.position)).slice(0,6);targets.forEach((enemy,i)=>{setTimeout(()=>{if(enemy.alive){spawnEffect(enemy.g.position,0xff8a3d,7,.9);damageEnemy(enemy,enemy.isBoss?110:85,true);sfx('explode');}},i*180);});notify('☄️ Pluie de Météores !');}
 else if(id==='invisible'){invisUntil=elapsed+6;spawnEffect(camera.position,0xffffff,6,1);notify('👻 Invisibilité : 6 s');}
 else if(id==='teleport'){spawnEffect(camera.position,0xb46bff,5,.8);const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();camera.position.addScaledVector(dir,16);const lim=88,d=Math.hypot(camera.position.x,camera.position.z);if(d>lim){camera.position.x*=lim/d;camera.position.z*=lim/d;}player.invulnerableUntil=Math.max(player.invulnerableUntil,elapsed+1);spawnEffect(camera.position,0xb46bff,5,.8);notify('🌀 Bond Quantique !');}updateHud();renderPowerBar();}
@@ -457,7 +576,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function applySettings(){controls.pointerSpeed=save.settings.sensitivity;const cross=document.getElementById('cross');if(cross)cross.style.color=save.settings.crosshair;const q=save.settings.quality;if(q==='basse'){renderer.setPixelRatio(1);renderer.shadowMap.enabled=false;}else if(q==='haute'){renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;}else{renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.shadowMap.enabled=true;}const nameEl=document.getElementById('playerName');if(nameEl)nameEl.value=save.settings.playerName;const modeEl=document.getElementById('gameMode');if(modeEl)modeEl.value=save.mode;const diffEl=document.getElementById('difficulty');if(diffEl)diffEl.value=save.difficulty;refreshLobby();}
 function buildAccessory(){if(!avatarParts)return;if(avatarParts.accessory){avatarParts.avatar.remove(avatarParts.accessory);avatarParts.accessory=null;}const id=save.selectedAccessory;let mesh=null;if(id==='chapeau'){mesh=new THREE.Group();const brim=new THREE.Mesh(new THREE.CylinderGeometry(.34,.36,.05,18),mat(0x765034));mesh.add(brim);const top=new THREE.Mesh(new THREE.CylinderGeometry(.21,.24,.24,18),mat(0x9b693d));top.position.y=.13;mesh.add(top);mesh.position.y=.52;}else if(id==='couronne'){mesh=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,20),mat(0xffca28));mesh.rotation.x=Math.PI/2;mesh.position.y=.55;}else if(id==='lunettes'){mesh=new THREE.Mesh(new THREE.BoxGeometry(.42,.11,.05),mat(0x111111));mesh.position.set(0,.34,-.18);}else if(id==='cape'){mesh=new THREE.Mesh(new THREE.PlaneGeometry(.55,.95),new THREE.MeshStandardMaterial({color:0xd83c36,side:THREE.DoubleSide}));mesh.position.set(0,-.35,.24);mesh.rotation.x=.18;}else if(id==='aureole'){mesh=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,24),new THREE.MeshBasicMaterial({color:0xffe34d}));mesh.rotation.x=Math.PI/2;mesh.position.y=.68;}if(mesh){avatarParts.accessory=mesh;avatarParts.avatar.add(mesh);}}
 function throwGrenade(){if(!gameStarted||ended||panelOpen)return;if(player.grenades<1){notify('💣 Plus de grenades — achète-en dans Améliorations');return;}player.grenades--;save.inventory.grenades=player.grenades;save.stats.grenadesThrown++;saveGame();const dir=new THREE.Vector3();camera.getWorldDirection(dir);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),mat(0x2f4f2f));mesh.position.copy(camera.position).addScaledVector(dir,1);scene.add(mesh);thrownGrenades.push({mesh,vel:dir.multiplyScalar(24).add(new THREE.Vector3(0,7,0)),t:0});sfx('jump');updateHud();grantAchievements();}
-function explodeAt(pos,radius,damage){spawnEffect(pos,0xff8a3d,radius,1);sfx('explode');for(const enemy of[...bots,activeBoss]){if(!enemy||!enemy.alive)continue;if(enemy.g.position.distanceTo(new THREE.Vector3(pos.x,0,pos.z))<radius)damageEnemy(enemy,damage,true);}if(camera.position.distanceTo(pos)<radius*.55)damagePlayer(18);}
+function explodeAt(pos,radius,damage){spawnEffect(pos,0xff8a3d,radius,1);sfx('explode');if(socket&&socket.connected)socket.emit('areaDamage',{x:pos.x,z:pos.z,radius,damage,kind:'Grenade'});for(const enemy of[...bots,activeBoss]){if(!enemy||!enemy.alive)continue;if(enemy.g.position.distanceTo(new THREE.Vector3(pos.x,0,pos.z))<radius)damageEnemy(enemy,damage,true);}if(camera.position.distanceTo(pos)<radius*.55)damagePlayer(18);}
 function usePotion(){if(!gameStarted||ended||panelOpen)return;if(player.potions<1){notify('🧪 Plus de potions');return;}player.potions--;save.inventory.potions=player.potions;player.hp=Math.min(player.maxHp,player.hp+35);player.energy=100;player.shield=Math.min(100,player.shield+20);saveGame();notify('🧪 Potion : +35 PV, énergie pleine');sfx('pickup');updateHud();}
 function useGrapple(){if(!gameStarted||ended||panelOpen)return;if(grappleCooldown>0){notify('🪝 Grappin en recharge : '+Math.ceil(grappleCooldown)+' s');return;}grappleCooldown=6;const dir=new THREE.Vector3();camera.getWorldDirection(dir);spawnEffect(camera.position.clone().addScaledVector(dir,8),0xffca28,4,.7);camera.position.addScaledVector(dir,13);player.vel.y=Math.max(player.vel.y,7);player.onGround=false;const lim=88,d=Math.hypot(camera.position.x,camera.position.z);if(d>lim){camera.position.x*=lim/d;camera.position.z*=lim/d;}notify('🪝 Grappin !');sfx('jump');}
 function doEmote(){if(!gameStarted||ended)return;emoteUntil=elapsed+2.2;notify('💃 Danse de la victoire !');addFeed('💃 '+(save.settings.playerName||'Willem')+' danse');sfx('victory');spawnEffect(camera.position,selectedSkin().accent,6,1.2);}
@@ -511,7 +630,7 @@ function renderExtraPanel(){
   const boxes=[['🎮 Parties',st.games],['🏆 Victoires',st.victories],['🎯 Éliminations',st.kills],['👹 Boss vaincus',st.bosses],['🧰 Coffres',st.chests],['🔭 Précision',precision+' %'],['💥 Dégâts',st.damageDealt.toLocaleString('fr-FR')],['⏱️ Temps joué',Math.floor(st.playTime/60)+' min'],['🔥 Record éliminations',st.bestKills],['💰 Pièces gagnées',st.coinsEarned.toLocaleString('fr-FR')],['⭐ Niveau',player.level],['🎨 Skins',save.ownedSkins.length+'/'+SKINS.length]];
   content.innerHTML='<div class="statGrid">'+boxes.map(([label,value])=>`<div class="statBox"><b>${value}</b>${label}</div>`).join('')+'</div><h3>🏅 Succès</h3>'
   +ACHIEVEMENTS.map(a=>{const done=save.achievements[a.id],val=Math.min(achievementValue(save,a),a.target);return `<div class="missionRow"><div style="font-size:30px">${done?a.icon:'🔒'}</div><div class="grow"><b>${a.name}</b><br><small>${a.desc} · Récompense 💰 ${a.coins}</small><div class="bar"><div class="fill" style="width:${val/a.target*100}%"></div></div><small>${val} / ${a.target}</small></div><b>${done?'✅':'En cours'}</b></div>`;}).join('')
-  +'<h3>📜 Historique des parties</h3>'+(save.history.length?save.history.map(h=>`<div class="missionRow"><div style="font-size:26px">${h.victory?'🏆':'💀'}</div><div class="grow"><b>${h.victory?'Victoire royale':'Éliminé'}</b> · ${esc(h.mode)} · ${esc(h.difficulty)}<br><small>${esc(h.date)} · 🎯 ${h.kills} éliminations · 👹 ${h.bosses} boss · ⏱️ ${h.time} s</small></div></div>`).join(''):'<p>Aucune partie terminée pour le moment.</p>');
+  +(onlinePlayers.length?'<h3>🌐 Classement du salon '+esc(multiplayerRoom)+'</h3>'+[...onlinePlayers].sort((a,b)=>b.kills-a.kills).map((p,i)=>'<div class="missionRow"><div style="font-size:24px">'+(i===0?'👑':'🎮')+'</div><div class="grow"><b>'+esc(p.name)+'</b>'+(socket&&p.id===socket.id?' (toi)':'')+'<br><small>'+esc(p.skin||'')+' · ❤️ '+Math.max(0,Math.ceil(p.hp))+'</small></div><b>🎯 '+p.kills+' · 💀 '+p.deaths+'</b></div>').join(''):'')+'<h3>📜 Historique des parties</h3>'+(save.history.length?save.history.map(h=>`<div class="missionRow"><div style="font-size:26px">${h.victory?'🏆':'💀'}</div><div class="grow"><b>${h.victory?'Victoire royale':'Éliminé'}</b> · ${esc(h.mode)} · ${esc(h.difficulty)}<br><small>${esc(h.date)} · 🎯 ${h.kills} éliminations · 👹 ${h.bosses} boss · ⏱️ ${h.time} s</small></div></div>`).join(''):'<p>Aucune partie terminée pour le moment.</p>');
  }else if(currentPanel==='settings'){title.textContent='⚙️ Réglages et aide';sub.textContent='Personnalise ton jeu. Tout est sauvegardé automatiquement.';
   const st=save.settings;
   content.innerHTML=`
@@ -565,7 +684,7 @@ if(touchMode){
 }
 const ring=new THREE.Mesh(new THREE.TorusGeometry(zoneR,.35,8,120),new THREE.MeshBasicMaterial({color:0x42c8ff}));ring.rotation.x=Math.PI/2;ring.position.y=.15;scene.add(ring);
 const ray=new THREE.Raycaster();
-function updateHud(){document.getElementById('shield').textContent=Math.ceil(player.shield);document.getElementById('medkits').textContent=player.medkits;document.getElementById('walls').textContent=builtWalls.length;document.getElementById('xp').textContent=player.xp;document.getElementById('level').textContent=player.level;document.getElementById('hp').textContent=Math.max(0,Math.ceil(player.hp));document.getElementById('kills').textContent=player.kills;document.getElementById('alive').textContent=bots.filter(b=>b.alive).length+(activeBoss?1:0)+(player.hp>0?1:0);document.getElementById('zone').textContent=Math.round(zoneR/90*100)+'%';document.getElementById('timer').textContent=Math.max(0,180-Math.floor(elapsed));const en=document.getElementById('energy');if(en)en.textContent=Math.floor(player.energy);document.getElementById('weapon').textContent=weaponDefs[weaponIndex].icon+' '+weaponDefs[weaponIndex].name;document.getElementById('ammo').textContent=ammo[weaponIndex]===Infinity?'∞':ammo[weaponIndex]+' / '+reserves[weaponIndex];const hf=document.getElementById('hpFill');if(hf)hf.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';const sf=document.getElementById('shieldFill');if(sf)sf.style.width=Math.max(0,player.shield)+'%';const ef=document.getElementById('energyFill');if(ef)ef.style.width=Math.max(0,player.energy)+'%';const gr=document.getElementById('grenades');if(gr)gr.textContent=player.grenades;const po=document.getElementById('potions');if(po)po.textContent=player.potions;const bt=document.getElementById('buildType');if(bt)bt.textContent=BUILD_TYPES[buildTypeIndex];const mh=document.getElementById('modeHud');if(mh)mh.textContent=modeCfg.icon+' '+modeCfg.name+' · '+diffCfg.icon;document.getElementById('chests').textContent=chestCount;document.getElementById('money').textContent=money.toLocaleString('fr-FR');}
+function updateHud(){document.getElementById('shield').textContent=Math.ceil(player.shield);document.getElementById('medkits').textContent=player.medkits;document.getElementById('walls').textContent=builtWalls.length;document.getElementById('xp').textContent=player.xp;document.getElementById('level').textContent=player.level;document.getElementById('hp').textContent=Math.max(0,Math.ceil(player.hp));document.getElementById('kills').textContent=player.kills;document.getElementById('alive').textContent=bots.filter(b=>b.alive).length+(activeBoss?1:0)+(player.hp>0?1:0)+[...remotePlayers.values()].filter(o=>o.alive).length;document.getElementById('zone').textContent=Math.round(zoneR/90*100)+'%';document.getElementById('timer').textContent=Math.max(0,180-Math.floor(elapsed));const en=document.getElementById('energy');if(en)en.textContent=Math.floor(player.energy);document.getElementById('weapon').textContent=weaponDefs[weaponIndex].icon+' '+weaponDefs[weaponIndex].name;document.getElementById('ammo').textContent=ammo[weaponIndex]===Infinity?'∞':ammo[weaponIndex]+' / '+reserves[weaponIndex];const hf=document.getElementById('hpFill');if(hf)hf.style.width=Math.max(0,player.hp/player.maxHp*100)+'%';const sf=document.getElementById('shieldFill');if(sf)sf.style.width=Math.max(0,player.shield)+'%';const ef=document.getElementById('energyFill');if(ef)ef.style.width=Math.max(0,player.energy)+'%';const gr=document.getElementById('grenades');if(gr)gr.textContent=player.grenades;const po=document.getElementById('potions');if(po)po.textContent=player.potions;const bt=document.getElementById('buildType');if(bt)bt.textContent=BUILD_TYPES[buildTypeIndex];const mh=document.getElementById('modeHud');if(mh)mh.textContent=modeCfg.icon+' '+modeCfg.name+' · '+diffCfg.icon;document.getElementById('chests').textContent=chestCount;document.getElementById('money').textContent=money.toLocaleString('fr-FR');}
 const devMenu=document.getElementById('devMenu');
 function showDevMenu(show){
  devMenu.style.display=show?'block':'none';
@@ -599,10 +718,10 @@ function useShield(){if(player.shield>=100){notify('Bouclier déjà au maximum')
 function buildWall(){if(builtWalls.length>=18){notify('Limite de 18 constructions atteinte');return;}const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const pos=camera.position.clone().addScaledVector(dir,3.4);const type=BUILD_TYPES[buildTypeIndex];let geo,y,rx=0;if(type==='Rampe'){geo=new THREE.BoxGeometry(4,.3,5);y=1.25;rx=-.55;}else if(type==='Plateforme'){geo=new THREE.BoxGeometry(4.5,.3,4.5);y=2.6;}else{geo=new THREE.BoxGeometry(4,3,.35);y=1.5;}const wall=new THREE.Mesh(geo,mat(type==='Mur'?0x9b8060:type==='Rampe'?0xb87954:0x7a8a99));wall.position.set(pos.x,y,pos.z);wall.rotation.y=camera.rotation.y;wall.rotation.x=rx;wall.castShadow=true;scene.add(wall);builtWalls.push(wall);if(type==='Mur')obstacles.push({x:pos.x,z:pos.z,r:2});missionEvent('wall',1);sfx('pickup');updateHud();notify('🧱 '+type+' construit(e) ! (V pour changer)');}
 function doDash(){if(dashCooldown>0){notify('Dash en recharge');return;}const d=new THREE.Vector3();camera.getWorldDirection(d);d.y=0;d.normalize();camera.position.addScaledVector(d,7);dashCooldown=4;notify('💨 Dash !');}
 function reloadWeapon(){if(weaponIndex===0||reloading||ammo[weaponIndex]>=magazines[weaponIndex]||reserves[weaponIndex]<=0)return;reloading=true;reloadTime=1.35;notify('🔄 Rechargement...');}
-function drawMiniMap(){const c=document.getElementById('miniMap');if(mapMode===2){c.style.display='none';return;}const size=mapMode===1?340:170;if(c.width!==size){c.width=size;c.height=size;c.style.width=size+'px';c.style.height=size+'px';}c.style.display='block';const x=c.getContext('2d'),mid=size/2,scale=size/190;x.clearRect(0,0,size,size);x.fillStyle='#173b35';x.fillRect(0,0,size,size);x.fillStyle='#2a6b4f';x.beginPath();x.arc(mid,mid,88*scale,0,Math.PI*2);x.fill();x.strokeStyle='#55d8ff';x.lineWidth=2;x.beginPath();x.arc(mid,mid,zoneR*scale,0,Math.PI*2);x.stroke();if(mapMode===1){x.fillStyle='#ffffffcc';x.font='bold 11px Arial';ZONES.forEach(z=>x.fillText(z.name,mid+z.x*scale-28,mid+z.z*scale));}x.fillStyle='#ffca28';chests.forEach(ch=>{if(!ch.opened)x.fillRect(mid+ch.g.position.x*scale-2,mid+ch.g.position.z*scale-2,4,4);});x.fillStyle='#b46bff';portals.forEach(po=>{x.beginPath();x.arc(mid+po.g.position.x*scale,mid+po.g.position.z*scale,4,0,Math.PI*2);x.fill();});airdrops.forEach(d=>{if(d.opened)return;x.fillStyle='#ffe34d';x.font='bold 13px Arial';x.fillText('🪂',mid+d.g.position.x*scale-7,mid+d.g.position.z*scale+5);});x.fillStyle='#ffe34d';x.beginPath();x.arc(mid+camera.position.x*scale,mid+camera.position.z*scale,4,0,Math.PI*2);x.fill();x.fillStyle='#ff594f';bots.forEach(b=>{if(!b.alive)return;x.fillRect(mid+b.g.position.x*scale-2,mid+b.g.position.z*scale-2,4,4);});if(activeBoss){x.fillStyle='#c44dff';x.beginPath();x.arc(mid+activeBoss.g.position.x*scale,mid+activeBoss.g.position.z*scale,7,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 9px Arial';x.fillText('BOSS',mid+activeBoss.g.position.x*scale-13,mid+activeBoss.g.position.z*scale-10);}}
+function drawMiniMap(){const c=document.getElementById('miniMap');if(mapMode===2){c.style.display='none';return;}const size=mapMode===1?340:170;if(c.width!==size){c.width=size;c.height=size;c.style.width=size+'px';c.style.height=size+'px';}c.style.display='block';const x=c.getContext('2d'),mid=size/2,scale=size/190;x.clearRect(0,0,size,size);x.fillStyle='#173b35';x.fillRect(0,0,size,size);x.fillStyle='#2a6b4f';x.beginPath();x.arc(mid,mid,88*scale,0,Math.PI*2);x.fill();x.strokeStyle='#55d8ff';x.lineWidth=2;x.beginPath();x.arc(mid,mid,zoneR*scale,0,Math.PI*2);x.stroke();if(mapMode===1){x.fillStyle='#ffffffcc';x.font='bold 11px Arial';ZONES.forEach(z=>x.fillText(z.name,mid+z.x*scale-28,mid+z.z*scale));}x.fillStyle='#ffca28';chests.forEach(ch=>{if(!ch.opened)x.fillRect(mid+ch.g.position.x*scale-2,mid+ch.g.position.z*scale-2,4,4);});x.fillStyle='#b46bff';portals.forEach(po=>{x.beginPath();x.arc(mid+po.g.position.x*scale,mid+po.g.position.z*scale,4,0,Math.PI*2);x.fill();});airdrops.forEach(d=>{if(d.opened)return;x.fillStyle='#ffe34d';x.font='bold 13px Arial';x.fillText('🪂',mid+d.g.position.x*scale-7,mid+d.g.position.z*scale+5);});x.fillStyle='#ffe34d';x.beginPath();x.arc(mid+camera.position.x*scale,mid+camera.position.z*scale,4,0,Math.PI*2);x.fill();x.fillStyle='#ff594f';bots.forEach(b=>{if(!b.alive)return;x.fillRect(mid+b.g.position.x*scale-2,mid+b.g.position.z*scale-2,4,4);});x.fillStyle='#36c8ff';for(const obj of remotePlayers.values()){if(!obj.alive)continue;x.beginPath();x.arc(mid+obj.group.position.x*scale,mid+obj.group.position.z*scale,4,0,Math.PI*2);x.fill();}if(activeBoss){x.fillStyle='#c44dff';x.beginPath();x.arc(mid+activeBoss.g.position.x*scale,mid+activeBoss.g.position.z*scale,7,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 9px Arial';x.fillText('BOSS',mid+activeBoss.g.position.x*scale-13,mid+activeBoss.g.position.z*scale-10);}}
 function finish(msg,victory){if(ended)return;ended=true;if(!matchRewarded){matchRewarded=true;save.history.unshift({victory,mode:modeCfg.name,difficulty:diffCfg.name,date:new Date().toLocaleDateString('fr-FR'),kills:player.kills,bosses:matchBosses,time:Math.floor(elapsed)});save.history=save.history.slice(0,10);if(victory){save.stats.victories++;addCoins(500);gainXp(200);missionEvent('victory',1);sfx('victory');}else{addCoins(50+player.kills*10);sfx('hurt');}grantAchievements();saveGame();}document.getElementById('message').innerHTML=msg+'<br><small>'+(victory?'Bonus victoire : +500 pièces · ':'')+'🎯 Touche J : réclame tes missions · R : rejouer</small>';controls.unlock();renderMissionTracker();refreshLobby();}
-function checkEnd(){if(ended||!gameStarted)return;if(player.hp<=0){finish('💀 ÉLIMINÉ',false);return;}const botsAlive=bots.some(b=>b.alive);if(!botsAlive&&!activeBoss){if(bossesSpawned<BOSS_DEFS.length){notify('👹 Dernier défi : un boss arrive !');spawnBoss();}else finish('🏆 VICTOIRE ROYALE !',true);}}
-function shoot(){if(!gameStarted||panelOpen||ended||fireCooldown>0)return;const w=weaponDefs[weaponIndex];if(ammo[weaponIndex]===0){notify('Plus de munitions — R pour recharger ou ouvre un coffre !');reloadWeapon();return;}if(ammo[weaponIndex]!==Infinity)ammo[weaponIndex]--;fireCooldown=w.rate;save.stats.shots++;sfx('shoot');const enemies=[...bots.filter(b=>b.alive),...(activeBoss?[activeBoss]:[])];const meshes=[];enemies.forEach(e=>e.g.traverse(o=>{if(o.isMesh)meshes.push(o);}));const pellets=w.pellets||1;let anyHit=false;for(let i=0;i<pellets;i++){const spread=w.spread||0;ray.setFromCamera(new THREE.Vector2((Math.random()-.5)*2*spread,(Math.random()-.5)*2*spread),camera);const hits=ray.intersectObjects(meshes,false);if(hits.length){anyHit=true;const enemy=hits[0].object.userData.enemy;const dmg=w.damage*(1+save.upgrades.damage*.06);if(w.splash)explodeAt(hits[0].point.clone(),w.splash,dmg);else if(enemy)damageEnemy(enemy,dmg,true);}}if(anyHit)save.stats.hits++;saveGame();updateHud();}
+function checkEnd(){if(ended||!gameStarted)return;if(player.hp<=0){if(socket&&socket.connected){player.hp=1;player.invulnerableUntil=elapsed+4;notify('💀 Réapparition dans quelques secondes…');return;}finish('💀 ÉLIMINÉ',false);return;}const botsAlive=bots.some(b=>b.alive);if(!botsAlive&&!activeBoss){if(bossesSpawned<BOSS_DEFS.length){notify('👹 Dernier défi : un boss arrive !');spawnBoss();}else finish('🏆 VICTOIRE ROYALE !',true);}}
+function shoot(){if(!gameStarted||panelOpen||ended||fireCooldown>0)return;const w=weaponDefs[weaponIndex];if(ammo[weaponIndex]===0){notify('Plus de munitions — R pour recharger ou ouvre un coffre !');reloadWeapon();return;}if(ammo[weaponIndex]!==Infinity)ammo[weaponIndex]--;fireCooldown=w.rate;save.stats.shots++;sfx('shoot');const enemies=[...bots.filter(b=>b.alive),...(activeBoss?[activeBoss]:[])];const meshes=[];enemies.forEach(e=>e.g.traverse(o=>{if(o.isMesh)meshes.push(o);}));for(const obj of remotePlayers.values()){if(obj.alive)obj.group.traverse(o=>{if(o.isMesh)meshes.push(o);});}const pellets=w.pellets||1;let anyHit=false;for(let i=0;i<pellets;i++){const spread=w.spread||0;ray.setFromCamera(new THREE.Vector2((Math.random()-.5)*2*spread,(Math.random()-.5)*2*spread),camera);const hits=ray.intersectObjects(meshes,false);if(hits.length){anyHit=true;const enemy=hits[0].object.userData.enemy;const dmg=w.damage*(1+save.upgrades.damage*.06);if(hits[0].object.userData.remoteId){if(socket&&socket.connected)socket.emit('hit',{targetId:hits[0].object.userData.remoteId,weapon:w.name,damage:dmg});showHitmarker();sfx('hit');}else if(w.splash)explodeAt(hits[0].point.clone(),w.splash,dmg);else if(enemy)damageEnemy(enemy,dmg,true);}}if(anyHit)save.stats.hits++;saveGame();updateHud();}
 function cycleWeapon(step){weaponIndex=(weaponIndex+step+weaponDefs.length)%weaponDefs.length;notify(weaponDefs[weaponIndex].icon+' Arme : '+weaponDefs[weaponIndex].name);sfx('pickup');updateHud();}
 document.addEventListener('mousedown',e=>{if(e.button===0&&controls.isLocked)shoot();if(e.button===2&&controls.isLocked&&weaponDefs[weaponIndex].zoom){camera.fov=42;camera.updateProjectionMatrix();}});
 document.addEventListener('mouseup',e=>{if(e.button===2){camera.fov=75;camera.updateProjectionMatrix();}});
@@ -629,6 +748,7 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code==='Digit9')usePower('meteore');
  if(e.code==='Digit0')usePower('invisible');
  if(e.code==='Tab'){e.preventDefault();if(gameStarted)cycleWeapon(1);}
+ if(e.code==='Enter'&&gameStarted&&socket&&socket.connected){const text=prompt('Message aux joueurs du salon :');if(text)socket.emit('chat',{text});}
  if(e.code==='KeyN')throwGrenade();
  if(e.code==='KeyI')usePotion();
  if(e.code==='KeyU')useGrapple();
@@ -645,6 +765,13 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;
 document.addEventListener('keyup',e=>keys[e.code]=false);
 [['openMissions','missions'],['openShop','shop'],['openPowers','powers'],['openModes','modes'],['openUpgrades','upgrades'],['openBonus','bonus'],['openStats','stats'],['openSettings','settings'],['hudMissions','missions'],['hudShop','shop'],['hudPowers','powers'],['hudModes','modes'],['hudBonus','bonus'],['hudStats','stats'],['hudSettings','settings']].forEach(([id,type])=>{const el=document.getElementById(id);if(el)el.onclick=()=>openPanel(type);});
 document.getElementById('fullscreenBtn').onclick=toggleFullscreen;
+document.getElementById('serverUrl').value=defaultServerUrl();
+document.getElementById('roomCode').value=params.get('room')||save.settings.roomCode||'ILE';
+document.getElementById('joinServer').onclick=()=>{sfx('pickup');connectMultiplayer();};
+document.getElementById('sendChat').onclick=sendChatMessage;
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();e.stopPropagation();});
+if(defaultServerUrl())connectMultiplayer();else setNetStatus('Hors ligne — partie solo contre les bots');
+renderLobbyPlayers();
 document.getElementById('playerName').onchange=e=>{save.settings.playerName=e.target.value.trim()||'Willem';saveGame();refreshLobby();};
 document.getElementById('gameMode').onchange=e=>{save.mode=e.target.value;saveGame();notify('🎮 Mode : '+MODES[save.mode].name);};
 document.getElementById('difficulty').onchange=e=>{save.difficulty=e.target.value;saveGame();notify('🎚️ Difficulté : '+DIFFICULTIES[save.difficulty].name);};
@@ -666,7 +793,7 @@ document.getElementById('play').onclick=()=>{
  applySkinToAvatar();
  // Départ aérien avec parachute aux couleurs du skin.
  camera.position.set(0,28,0);player.vel.y=-1;player.onGround=false;parachute.visible=true;parachute.position.set(0,24,0);dropStarted=true;parachuteOpen=true;
- gameStarted=true;matchBosses=0;save.stats.games++;modeCfg=MODES[save.mode];diffCfg=DIFFICULTIES[save.difficulty];zoneRate=modeCfg.zoneRate;bossTimeMul=modeCfg.bossTime;rewardMul=modeCfg.reward*diffCfg.reward;botDamageMul=modeCfg.botDamage*diffCfg.botDamage;player.maxHp=100+save.upgrades.hp*10;player.hp=player.maxHp;player.grenades=save.inventory.grenades;player.potions=save.inventory.potions;bots.forEach((b,i)=>{if(i>=modeCfg.bots){b.alive=false;scene.remove(b.g);}else{b.maxHp=Math.round(100*diffCfg.botHp);b.hp=b.maxHp;b.speed=b.baseSpeed*modeCfg.botSpeed*diffCfg.botSpeed;}});buildAccessory();buildPet();applySettings();setWeather('soleil');weatherTimer=24;eventTimer=42;airdropTimer=45;saveGame();grantAchievements();document.getElementById('menuButtons').style.display='flex';document.getElementById('powerBar').style.display='flex';
+ gameStarted=true;matchBosses=0;save.stats.games++;modeCfg=MODES[save.mode];diffCfg=DIFFICULTIES[save.difficulty];zoneRate=modeCfg.zoneRate;bossTimeMul=modeCfg.bossTime;rewardMul=modeCfg.reward*diffCfg.reward;botDamageMul=modeCfg.botDamage*diffCfg.botDamage;player.maxHp=100+save.upgrades.hp*10;player.hp=player.maxHp;player.grenades=save.inventory.grenades;player.potions=save.inventory.potions;bots.forEach((b,i)=>{if(i>=modeCfg.bots){b.alive=false;scene.remove(b.g);}else{b.maxHp=Math.round(100*diffCfg.botHp);b.hp=b.maxHp;b.speed=b.baseSpeed*modeCfg.botSpeed*diffCfg.botSpeed;}});buildAccessory();buildPet();applySettings();if(pendingSpawn){camera.position.set(pendingSpawn.x,1.7,pendingSpawn.z);pendingSpawn=null;}setWeather('soleil');weatherTimer=24;eventTimer=42;airdropTimer=45;saveGame();grantAchievements();document.getElementById('menuButtons').style.display='flex';document.getElementById('powerBar').style.display='flex';
  document.getElementById('start').style.display='none';
  renderMissionTracker();renderPowerBar();updateHud();
  notify('🏝️ '+modeCfg.icon+' '+modeCfg.name+' · '+diffCfg.icon+' '+diffCfg.name+' — bonne partie, '+(save.settings.playerName||'Willem')+' !');addFeed('🏝️ Partie lancée : '+modeCfg.name);sfx('victory');
@@ -699,7 +826,7 @@ function tick(now){requestAnimationFrame(tick);let dt=Math.min((now-last)/1000,.
  }
  if(parachute.visible)parachute.position.set(camera.position.x,camera.position.y-2,camera.position.z);
  player.pos.copy(camera.position);
- if(socket&&socket.connected&&++networkTick%3===0){socket.emit('move',{x:camera.position.x,z:camera.position.z,ry:camera.rotation.y,name:save.settings.playerName||'Willem'});}
+ if(socket&&socket.connected&&++networkTick%3===0){const skin=selectedSkin();socket.emit('move',{x:camera.position.x,y:Math.max(0,camera.position.y-1.7),z:camera.position.z,ry:camera.rotation.y,name:save.settings.playerName||'Willem',skin:skin.name,color:skin.color});}updateRemotePlayers(dt);
  if(Math.hypot(camera.position.x,camera.position.z)>zoneR)damagePlayer(dt*7);
  bots.forEach(b=>{
   if(!b.alive)return;

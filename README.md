@@ -25,6 +25,10 @@ reste dans la zone sûre et deviens le dernier survivant.
   plein écran, export/import de sauvegarde. Sons générés, kill feed,
   hitmarker, barres de vie/bouclier/énergie, grande carte.
 - 🧱 Construction mur/rampe/plateforme, menu DEV complet (F10).
+- 🌐 **Vrai multijoueur** avec serveur temps réel (`server.js`) : salons par
+  code jusqu'à 20 joueurs, positions/skins synchronisés, tirs et dégâts
+  entre joueurs, éliminations, réapparitions, chat et classement du salon.
+  Voir `DEPLOIEMENT-MULTIJOUEUR.md` pour l'héberger gratuitement.
 
 ## Commandes
 ZQSD/WASD bouger · Souris viser · Clic tirer · Molette/Tab armes ·
@@ -33,6 +37,11 @@ V type de construction · C dash · U grappin · Y danse · P ping · O photo ·
 E coffre/ravitaillement · F voiture · Shift courir/boost · Espace sauter ·
 J missions · K magasin · L pouvoirs · M carte · F10 menu DEV.
 Téléphone : joystick et boutons tactiles complets.
+
+## Multijoueur
+`npm install && npm start`, puis ouvre http://localhost:3000.
+Le serveur sert le jeu et le multijoueur à la même adresse.
+Hébergement gratuit pas à pas : `DEPLOIEMENT-MULTIJOUEUR.md`.
 
 Une connexion internet est nécessaire pour charger le moteur 3D (Three.js).
 Progression sauvegardée localement sur l'appareil.
