@@ -13,8 +13,13 @@ reste dans la zone sûre et deviens le dernier survivant.
 - ⚡ **7 pouvoirs** : Nova, Dôme, Régénération, Bond Quantique, Gel,
   Météores, Invisibilité (touches 4 à 0).
 - 🎮 **4 modes** (Classique, Ruée, Boss Rush, Zen) et **4 difficultés**.
-- 🔫 **6 armes** : Pistolet, Fusil, Blaster, Pompe, Sniper (zoom clic
-  droit), Lance-grenades. Grenades, potions, grappin, danse, ping, photo.
+- 🔫 **20 armes** : Pistolet, Fusil, Blaster, Pompe, Sniper, Lance-grenades,
+  Mitraillette, Fusil d'assaut, Magnum, Double Pompe, Arbalète,
+  Lance-flammes (brûle), Canon à glace (ralentit), Fusil laser (traverse),
+  Minigun, Canon plasma, Lance-roquettes, Arc explosif, Sniper lourd
+  (anti-boss ×2) et **Kaboom 972** mythique. Panneau Armes pour débloquer
+  avec pièces et niveau, tir automatique maintenu, munitions par arme.
+  Grenades, potions, grappin, danse, ping, photo.
 - 🌦️ **Météo dynamique** et jour/nuit, événements aléatoires,
   ravitaillements aériens, coffres légendaires, objets à ramasser.
 - 🌀 Portails, trampolines, zones nommées, natation, voiture avec boost.
@@ -27,7 +32,7 @@ reste dans la zone sûre et deviens le dernier survivant.
 - 🧱 Construction mur/rampe/plateforme, menu DEV complet (F10).
 - 🌐 **Vrai multijoueur** avec serveur temps réel (`server.js`) : salons par
   code jusqu'à 20 joueurs, positions/skins synchronisés, tirs et dégâts
-  entre joueurs, éliminations, réapparitions, chat et classement du salon.
+  entre joueurs (20 armes), éliminations, réapparitions, chat et classement du salon.
   Voir `DEPLOIEMENT-MULTIJOUEUR.md` pour l'héberger gratuitement.
 
 ## Commandes

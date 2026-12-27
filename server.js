@@ -15,12 +15,26 @@ const { Server } = require('socket.io');
 const PORT = process.env.PORT || 3000;
 const MAX_PLAYERS_PER_ROOM = 20;
 const WEAPONS = {
-  Pistolet: { damage: 50, rate: 320, range: 95 },
-  Fusil: { damage: 25, rate: 110, range: 95 },
-  Blaster: { damage: 80, rate: 700, range: 95 },
-  Pompe: { damage: 16, rate: 850, range: 45 },
+  Pistolet: { damage: 50, rate: 320, range: 120 },
+  Fusil: { damage: 25, rate: 100, range: 120 },
+  Blaster: { damage: 80, rate: 700, range: 120 },
+  Pompe: { damage: 96, rate: 850, range: 45 },
   Sniper: { damage: 160, rate: 1450, range: 140 },
   'Lance-grenades': { damage: 95, rate: 1000, range: 80 },
+  Mitraillette: { damage: 14, rate: 55, range: 120 },
+  "Fusil d'assaut": { damage: 32, rate: 90, range: 120 },
+  Magnum: { damage: 95, rate: 450, range: 120 },
+  'Double Pompe': { damage: 120, rate: 1050, range: 40 },
+  'Arbalète': { damage: 120, rate: 800, range: 120 },
+  'Lance-flammes': { damage: 72, rate: 60, range: 19 },
+  'Canon à glace': { damage: 45, rate: 380, range: 120 },
+  'Fusil laser': { damage: 22, rate: 70, range: 120 },
+  Minigun: { damage: 11, rate: 35, range: 120 },
+  'Canon plasma': { damage: 110, rate: 900, range: 90 },
+  'Lance-roquettes': { damage: 150, rate: 1450, range: 110 },
+  'Arc explosif': { damage: 90, rate: 700, range: 100 },
+  'Sniper lourd': { damage: 260, rate: 2050, range: 160 },
+  'Kaboom 972': { damage: 180, rate: 550, range: 110 },
   Grenade: { damage: 85, rate: 500, range: 30 },
   Pouvoir: { damage: 110, rate: 500, range: 35 }
 };
