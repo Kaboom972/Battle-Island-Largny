@@ -151,6 +151,14 @@ small{opacity:.8}
  <button id="devReset">🗑️ Réinitialiser la sauvegarde</button>
  <button id="devClose" class="close">Fermer le menu</button>
 </div>
+<script>
+window.addEventListener('error',function(e){var el=document.getElementById('lobbyNetStatus');if(el)el.textContent='Erreur de chargement : '+(e.message||'script bloqué');});
+window.addEventListener('unhandledrejection',function(e){var el=document.getElementById('lobbyNetStatus');if(el)el.textContent='Erreur de chargement : '+((e.reason&&e.reason.message)||e.reason||'module bloqué');});
+document.addEventListener('DOMContentLoaded',function(){
+ var u=document.getElementById('serverUrl');
+ if(u&&!u.value&&/^https?:$/.test(location.protocol)&&!location.hostname.endsWith('github.io')&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')u.value=location.origin;
+});
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { PointerLockControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
