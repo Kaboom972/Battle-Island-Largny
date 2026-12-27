@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Battle Island 1.00 — Créé par Willem Leopold</title>
+<meta name="description" content="Battle Island 1.00 : missions, magasin de skins, boss et pouvoirs spéciaux. Créé par Willem Leopold.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#87c8ed;font-family:system-ui,Arial;color:white}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 4px #123}
+.panel{background:#102334bb;border:1px solid #ffffff55;border-radius:12px;padding:10px 14px;backdrop-filter:blur(5px)}
+#top{position:absolute;top:14px;left:14px;display:flex;gap:10px;flex-wrap:wrap}
+#help{position:absolute;left:14px;bottom:14px;max-width:330px;line-height:1.55}
+#status{position:absolute;top:14px;right:14px;text-align:right}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:300}
+#message{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-size:26px;font-weight:900;text-align:center}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0b2039aa,#071522dd);z-index:5}
+#start .card{max-width:520px;margin:20px;text-align:center;padding:28px;border-radius:20px;background:#102b42ee;border:1px solid #ffffff55;box-shadow:0 20px 70px #0008}
+#miniMap{position:fixed;right:18px;bottom:18px;width:170px;height:170px;border:2px solid #fff9;border-radius:12px;background:#102334bb;z-index:2;pointer-events:none}#extraHud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:90%;pointer-events:none}#mobileControls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none;touch-action:none}
+#stickBase{position:absolute;left:22px;bottom:28px;width:132px;height:132px;border-radius:50%;background:#10233488;border:2px solid #ffffff99;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#ffffffaa;border:2px solid #fff}
+.mobileBtn{position:absolute;pointer-events:auto;touch-action:none;border:2px solid #ffffff99;background:#102334cc;color:white;border-radius:50%;width:58px;height:58px;padding:0;font-size:12px}
+#lookArea{position:absolute;right:0;top:0;width:58%;height:72%;pointer-events:auto;touch-action:none}
+#fireBtn{right:22px;bottom:105px;width:76px;height:76px;background:#d83c36dd}
+#jumpBtn{right:108px;bottom:28px}
+#healBtn{right:22px;bottom:28px}
+#buildBtn{right:108px;bottom:105px}
+#mobileControls{display:none}
+@media (pointer:coarse),(max-width:800px){#mobileControls{display:block}#help{display:none}#miniMap{width:120px;height:120px;right:8px;top:8px;bottom:auto}#top{top:6px;left:6px;gap:4px;max-width:72%;}#top .panel,#status{font-size:11px;padding:5px 7px}#status{top:auto;right:6px;bottom:138px}#extraHud{bottom:165px;font-size:11px}#start .card{padding:18px;margin:10px;max-height:90vh;overflow:auto}#start h1{font-size:25px}button{padding:11px 15px}}
+#devMenu{display:none;position:fixed;z-index:10;right:18px;top:76px;width:min(310px,calc(100vw - 56px));background:#101d2af2;border:1px solid #69d7ff;border-radius:16px;padding:16px;box-shadow:0 15px 50px #0009;color:white}
+#devMenu h2{margin:0 0 8px}#devMenu p{font-size:13px;opacity:.8;margin:0 0 12px}
+#devMenu button{display:block;width:100%;margin:7px 0;padding:10px;font-size:14px}
+#devMenu .close{background:#d94b55;color:white}
+button{border:0;border-radius:10px;padding:13px 22px;font-weight:800;font-size:16px;background:#ffca28;color:#1b2633;cursor:pointer}
+small{opacity:.8}
+/* Battle Island 1.00 — missions, magasin, boss, pouvoirs · © 2026 Willem Leopold */
+#menuButtons{position:fixed;left:14px;top:118px;z-index:6;display:none;gap:7px}
+#menuButtons button{padding:9px 12px;font-size:14px;background:#102334dd;color:white;border:1px solid #ffffff77}
+#missionTracker{position:absolute;left:14px;top:166px;width:248px;font-size:13px;line-height:1.45}
+#missionTracker .bar,#bossBar .bar{height:8px;background:#ffffff2b;border-radius:99px;overflow:hidden;margin:3px 0 8px}
+#missionTracker .fill{height:100%;background:linear-gradient(90deg,#37d67a,#ffca28);border-radius:99px}
+#bossBar{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(560px,86vw);display:none;text-align:center}
+#bossBar .fill{height:100%;background:linear-gradient(90deg,#ff3b57,#ff8a3d);border-radius:99px;transition:width .15s}
+#powerBar{position:fixed;right:16px;bottom:202px;z-index:6;display:none;gap:8px}
+.powerBtn{width:66px;height:66px;border-radius:16px;padding:4px;background:#102334dd;color:white;border:2px solid #69d7ff;font-size:11px;line-height:1.15;position:relative}
+.powerBtn .ic{font-size:24px;display:block}.powerBtn.locked{opacity:.45;border-color:#ffffff55}.powerBtn.cooling{opacity:.55}
+#panelOverlay{display:none;position:fixed;inset:0;z-index:20;background:#04101fd9;place-items:center;padding:14px;box-sizing:border-box}
+#panelCard{width:min(920px,96vw);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#12304d,#0a1c30);border:1px solid #69d7ff88;border-radius:20px;padding:20px;box-shadow:0 24px 80px #000c;color:white}
+#panelCard h2{margin:0 0 4px;font-size:28px}#panelCard .sub{opacity:.85;margin:0 0 14px}
+.panelTabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.panelTabs button{padding:10px 14px;font-size:14px;background:#ffffff22;color:white}.panelTabs button.active{background:#ffca28;color:#1b2633}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.cardItem{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:14px}
+.cardItem h3{margin:8px 0 4px}.cardItem p{margin:5px 0;font-size:13px;opacity:.88;line-height:1.4}
+.skinPreview{height:92px;border-radius:14px;display:grid;place-items:center;font-size:52px;text-shadow:0 4px 14px #0009;border:1px solid #ffffff55}
+.rarity{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.buyBtn{width:100%;padding:10px;font-size:14px;margin-top:9px}.buyBtn:disabled{opacity:.45;cursor:not-allowed}
+.missionRow{display:flex;gap:12px;align-items:center;background:#ffffff12;border:1px solid #ffffff2e;border-radius:14px;padding:12px;margin:9px 0}
+.missionRow .grow{flex:1}.missionRow .bar{height:9px;background:#ffffff26;border-radius:99px;overflow:hidden;margin-top:6px}
+.missionRow .fill{height:100%;background:linear-gradient(90deg,#37d67a,#ffca28)}
+.claimBtn{padding:10px 14px;font-size:14px;white-space:nowrap}.claimBtn:disabled{opacity:.4}
+.badge{background:#ff3b57;color:white;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:900;vertical-align:2px}
+.lobbyBtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}.lobbyBtns button{padding:11px 15px;font-size:14px}
+.creator{font-weight:900;color:#ffca28}
+@media (pointer:coarse),(max-width:800px){#menuButtons{top:104px;left:6px}#menuButtons button{padding:7px 9px;font-size:12px}#missionTracker{display:none}#powerBar{right:8px;bottom:238px;flex-direction:column;gap:6px}.powerBtn{width:54px;height:54px;font-size:9px}.powerBtn .ic{font-size:19px}#bossBar{top:96px}#panelCard{padding:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}}
+</style>
+</head>
+<body>
+<div id="start"><div class="card">
+<h1>🏝️ BATTLE ISLAND <small>1.00</small></h1>
+<p class="creator">★ Créé par Willem Leopold ★</p>
+<p>Battle Royale 3D : accomplis des <b>missions</b>, achète des <b>skins</b>, affronte <b>3 boss</b> et déchaîne tes <b>pouvoirs spéciaux</b> !</p>
+<p><b>ZQSD / WASD</b> : bouger · <b>Souris</b> : regarder · <b>Clic gauche</b> : tirer<br><b>Espace</b> : sauter · <b>Shift</b> : courir · <b>4-7</b> : pouvoirs</p>
+<p>💰 <b id="lobbyCoins">0</b> pièces · ⭐ Niveau <b id="lobbyLevel">1</b> · 🎨 Skin : <b id="lobbySkin">Explorateur</b></p>
+<div class="lobbyBtns">
+<button id="openMissions">🎯 Missions <span class="badge" id="missionBadge" style="display:none">0</span></button>
+<button id="openShop">🛍️ Magasin de skins</button>
+<button id="openPowers">⚡ Pouvoirs</button>
+</div>
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0">
+<label>Personnage <select id="hero" style="padding:9px;border-radius:8px"><option value="0">Alex</option><option value="1">Nova</option><option value="2">Rex</option></select></label>
+</div>
+<div style="background:#071a2acc;border-radius:12px;padding:12px;margin:12px 0;text-align:left">
+<b>🧑‍🤝‍🧑 LOBBY BATTLE ISLAND</b>
+<p style="margin:8px 0">Toi <span style="float:right">🟢 Prêt</span></p>
+<p style="margin:8px 0">Joueur 2 <span style="float:right">🟡 En attente</span></p>
+<p style="margin:8px 0">Joueur 3 <span style="float:right">🟡 En attente</span></p>
+<p style="margin:8px 0">Joueur 4 <span style="float:right">🟡 En attente</span></p>
+<small>Lobby en ligne : connecte le serveur Battle Island pour retrouver tes amis.</small>
+</div>
+<button id="play">LANCER LA PARTIE</button><p><small>Partie solo avec bots et boss — le lobby en ligne sera activé avec un serveur dédié.<br>© 2026 Willem Leopold — Tous droits réservés · Version 1.00</small></p>
+</div></div>
+<div id="hud">
+ <div id="top"><div class="panel">❤️ Vie : <b id="hp">100</b></div><div class="panel">🎯 Éliminations : <b id="kills">0</b></div><div class="panel">👥 En vie : <b id="alive">12</b></div><div class="panel">🔫 Arme : <b id="weapon">Pistolet</b> · Munitions : <b id="ammo">∞</b></div><div class="panel">🧰 Coffres : <b id="chests">0</b></div><div class="panel">🚗 Véhicule : <b id="carstate">À pied</b></div></div>
+ <div id="status" class="panel">🌐 Serveur : <b id="netStatus">Hors ligne</b><br>👥 En ligne : <b id="onlineCount">1</b><br>⛈️ Zone sûre : <b id="zone">100%</b><br>⏱️ <b id="timer">180</b>s<br>💰 Pièces : <b id="money">0</b></div>
+ <div id="bossBar" class="panel"><b id="bossName">👹 BOSS</b> · <span id="bossHpText"></span><div class="bar"><div class="fill" id="bossHpFill" style="width:100%"></div></div><small id="bossPhase"></small></div>
+ <div id="missionTracker" class="panel"><b>🎯 Missions</b><div id="missionTrackerList"></div><small>Touche J pour tout voir et réclamer</small></div>
+ <div id="cross">+</div><div id="message"></div><div id="extraHud"><div class="panel">🛡️ Bouclier : <b id="shield">50</b></div><div class="panel">🩹 Kits : <b id="medkits">2</b></div><div class="panel">🧱 Murs : <b id="walls">0</b></div><div class="panel">⚡ Énergie : <b id="energy">100</b></div><div class="panel">⭐ Niveau : <b id="level">1</b> · XP : <b id="xp">0</b></div></div><canvas id="miniMap" width="170" height="170"></canvas><div id="mobileControls"><div id="lookArea"></div><div id="stickBase"><div id="stickKnob"></div></div><button class="mobileBtn" id="fireBtn">TIR</button><button class="mobileBtn" id="jumpBtn">SAUT</button><button class="mobileBtn" id="healBtn">SOIN</button><button class="mobileBtn" id="buildBtn">MUR</button></div>
+ <div id="help" class="panel">ZQSD / WASD : bouger<br>Souris : viser · Clic : tirer<br>1/2/3 : changer d'arme · R : recharger<br><b>4 : Nova ⚡ · 5 : Dôme 🛡️ · 6 : Régénération 💚 · 7 : Téléport 🌀</b><br>E : ouvrir un coffre proche · F : monter/descendre d'une voiture<br>Espace : sauter · Shift : courir<br>H : soin · G : bouclier · B : construire un mur · C : dash<br>J : missions · K : magasin · L : pouvoirs · M : mini-carte</div>
+</div>
+<div id="menuButtons"><button id="hudMissions">🎯 Missions</button><button id="hudShop">🛍️ Skins</button><button id="hudPowers">⚡ Pouvoirs</button></div>
+<div id="powerBar"></div>
+<div id="panelOverlay"><div id="panelCard">
+ <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h2 id="panelTitle">🎯 Missions</h2><p class="sub" id="panelSub"></p></div><button id="panelClose" style="background:#d94b55;color:white;padding:10px 15px">✕ Fermer</button></div>
+ <div class="panelTabs"><button data-panel="missions">🎯 Missions</button><button data-panel="shop">🛍️ Magasin de skins</button><button data-panel="powers">⚡ Pouvoirs spéciaux</button></div>
+ <div id="panelContent"></div>
+ <p><small>★ Créé par Willem Leopold ★ · Battle Island 1.00 · © 2026 Willem Leopold</small></p>
+</div></div>
+<div id="devMenu">
+ <h2>🛠️ MENU DEV</h2>
+ <p>Mode développeur local · touche F10 pour ouvrir/fermer</p>
+ <button id="devAmmo">🔫 Munitions au maximum</button>
+ <button id="devMoney">💰 Argent maximum (+999 999)</button>
+ <button id="devHeal">❤️ Vie au maximum</button>
+ <button id="devUnlock">🔓 Tout débloquer (skins, pouvoirs, armes, coffres)</button>
+ <button id="devBoss">👹 Faire apparaître le prochain boss</button>
+ <button id="devMissions">🎯 Terminer toutes les missions</button>
+ <button id="devEnergy">⚡ Énergie des pouvoirs au maximum</button>
+ <button id="devEliminate">💥 Éliminer tous les bots et boss</button>
+ <button id="devReset">🗑️ Réinitialiser la sauvegarde</button>
+ <button id="devClose" class="close">Fermer le menu</button>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { PointerLockControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
+import { io } from 'https://cdn.socket.io/4.7.5/socket.io.esm.min.js';
+
+/* ============================================================
+   BATTLE ISLAND 1.00 — ★ Créé par Willem Leopold ★
+   © 2026 Willem Leopold — Tous droits réservés.
+   Missions · Magasin de skins · Boss · Pouvoirs spéciaux
+   ============================================================ */
+// === LOGIQUE PURE (testable sans navigateur) ===
+const SKINS=[
+ {id:'explorateur',name:'Explorateur',icon:'🧭',rarity:'Commun',price:0,color:0x3e9b65,accent:0xffca28,css:'linear-gradient(135deg,#3e9b65,#1d5c3a)',desc:'Le skin de départ, prêt pour l\u2019île.'},
+ {id:'ninja',name:'Ninja',icon:'🥷',rarity:'Commun',price:250,color:0x282c3a,accent:0xff3b57,css:'linear-gradient(135deg,#282c3a,#0d0f16)',desc:'Silencieux et rapide comme l\u2019ombre.'},
+ {id:'astronaute',name:'Astronaute',icon:'👨‍🚀',rarity:'Rare',price:500,color:0xd8e4ef,accent:0x36c8ff,css:'linear-gradient(135deg,#d8e4ef,#7fa8c9)',desc:'Directement tombé des étoiles.'},
+ {id:'robot',name:'Robot',icon:'🤖',rarity:'Rare',price:750,color:0x9b59b6,accent:0x37d67a,css:'linear-gradient(135deg,#9b59b6,#4a235a)',desc:'Blindage violet, circuits verts.'},
+ {id:'pirate',name:'Capitaine Pirate',icon:'🏴‍☠️',rarity:'Rare',price:900,color:0x7a3b1e,accent:0xffca28,css:'linear-gradient(135deg,#7a3b1e,#2b1408)',desc:'Le trésor de l\u2019île sera à lui.'},
+ {id:'glace',name:'Guerrier de Glace',icon:'❄️',rarity:'Épique',price:1400,color:0x7fd4f2,accent:0xffffff,css:'linear-gradient(135deg,#7fd4f2,#1c6f9e)',desc:'Une aura glacée suit chacun de ses pas.'},
+ {id:'lave',name:'Seigneur de Lave',icon:'🌋',rarity:'Épique',price:1800,color:0xd83c1e,accent:0xffb03a,css:'linear-gradient(135deg,#d83c1e,#571207)',desc:'Né dans le volcan de Battle Island.'},
+ {id:'dragon',name:'Dragon Légendaire',icon:'🐉',rarity:'Légendaire',price:3000,color:0x8c35d6,accent:0xffca28,css:'linear-gradient(135deg,#8c35d6,#2c0a4d)',desc:'Écailles violettes et aura dorée.'},
+ {id:'phenix',name:'Phénix Légendaire',icon:'🔥',rarity:'Légendaire',price:4000,color:0xe85a24,accent:0xffd84a,css:'linear-gradient(135deg,#e85a24,#7a1c05)',desc:'Il renaît de ses cendres, en feu.'},
+ {id:'cosmique',name:'Chevalier Cosmique',icon:'🌌',rarity:'Légendaire',price:5500,color:0x28b9d1,accent:0xb46bff,css:'linear-gradient(135deg,#28b9d1,#1b0f4d)',desc:'Armure d\u2019étoiles, cape de galaxie.'},
+ {id:'or',name:'Champion en Or',icon:'👑',rarity:'Mythique',price:8000,color:0xf2c230,accent:0xfff3b0,css:'linear-gradient(135deg,#f2c230,#8a6408)',desc:'Réservé aux vraies victoires royales.'},
+ {id:'kaboom',name:'Kaboom 972',icon:'💥',rarity:'Mythique',price:9720,color:0x1faa59,accent:0xd83c36,css:'linear-gradient(135deg,#d83c36 0%,#111 52%,#1faa59 100%)',desc:'Rouge, noir et vert : la signature Kaboom 972.'}
+];
+const POWERS=[
+ {id:'nova',name:'Nova Électrique',icon:'⚡',key:'4',energy:35,cooldown:10,price:0,level:1,desc:'Explosion électrique : 70 dégâts à tous les ennemis proches.'},
+ {id:'dome',name:'Dôme Protecteur',icon:'🛡️',key:'5',energy:30,cooldown:16,price:400,level:2,desc:'Invincible pendant 5 secondes et +30 bouclier.'},
+ {id:'regen',name:'Régénération',icon:'💚',key:'6',energy:40,cooldown:20,price:700,level:3,desc:'Récupère 8 PV par seconde pendant 6 secondes.'},
+ {id:'teleport',name:'Bond Quantique',icon:'🌀',key:'7',energy:25,cooldown:8,price:1000,level:4,desc:'Téléportation 16 m devant toi, invincible 1 seconde.'}
+];
+const CAREER_MISSIONS=[
+ {id:'chasseur',icon:'🎯',name:'Chasseur',event:'kill',label:'Éliminer des bots',targets:[5,15,30,60,100],coins:[150,300,600,1200,2500],xp:[60,120,250,500,1000]},
+ {id:'tresorier',icon:'🧰',name:'Trésorier',event:'chest',label:'Ouvrir des coffres',targets:[3,10,25,50,100],coins:[150,350,700,1400,3000],xp:[50,120,250,500,1000]},
+ {id:'tueur-boss',icon:'👹',name:'Tueur de Boss',event:'boss',label:'Vaincre des boss',targets:[1,3,6,10,20],coins:[400,900,1800,3500,7000],xp:[150,300,600,1200,2500]},
+ {id:'survivant',icon:'⏱️',name:'Survivant',event:'survive',label:'Survivre (secondes en partie)',targets:[120,300,600,1200,2400],coins:[150,300,650,1300,2600],xp:[60,120,250,500,1000]},
+ {id:'architecte',icon:'🧱',name:'Architecte',event:'wall',label:'Construire des murs',targets:[5,15,30,60,120],coins:[120,280,600,1200,2400],xp:[50,110,220,450,900]},
+ {id:'maitre-pouvoirs',icon:'⚡',name:'Maître des Pouvoirs',event:'power',label:'Utiliser des pouvoirs spéciaux',targets:[5,15,30,60,120],coins:[180,400,800,1600,3200],xp:[70,150,300,600,1200]},
+ {id:'collectionneur',icon:'🎨',name:'Collectionneur',event:'skins',label:'Posséder des skins',targets:[2,4,7,10,12],coins:[200,500,1000,2000,4000],xp:[80,160,320,650,1300]},
+ {id:'champion',icon:'🏆',name:'Champion',event:'victory',label:'Gagner des parties',targets:[1,3,5,10,25],coins:[500,1200,2200,4500,10000],xp:[200,400,800,1600,3200]}
+];
+const DAILY_POOL=[
+ {id:'d-kills',icon:'🎯',name:'Nettoyage du jour',event:'kill',label:'Éliminer 5 bots',target:5,coins:250,xp:100},
+ {id:'d-chests',icon:'🧰',name:'Chasse au trésor',event:'chest',label:'Ouvrir 3 coffres',target:3,coins:250,xp:100},
+ {id:'d-damage',icon:'💥',name:'Feu nourri',event:'damage',label:'Infliger 600 dégâts',target:600,coins:300,xp:120},
+ {id:'d-powers',icon:'⚡',name:'Pouvoir du jour',event:'power',label:'Utiliser 4 pouvoirs',target:4,coins:250,xp:100},
+ {id:'d-survive',icon:'⏱️',name:'Tenir bon',event:'survive',label:'Survivre 90 secondes',target:90,coins:200,xp:90},
+ {id:'d-walls',icon:'🧱',name:'Forteresse',event:'wall',label:'Construire 4 murs',target:4,coins:200,xp:90},
+ {id:'d-boss',icon:'👹',name:'Chasseur de géants',event:'boss',label:'Vaincre 1 boss',target:1,coins:600,xp:250}
+];
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dailyMissionsFor(key){let h=0;for(const c of key)h=(h*31+c.charCodeAt(0))>>>0;const pool=[...DAILY_POOL],out=[];while(out.length<3&&pool.length){h=(h*1103515245+12345)>>>0;out.push(pool.splice(h%pool.length,1)[0]);}return out;}
+function defaultSave(){return {coins:250,level:1,xp:0,ownedSkins:['explorateur'],selectedSkin:'explorateur',ownedPowers:['nova'],career:{},daily:{date:dayKey(),progress:{},claimed:{}},stats:{kills:0,chests:0,bosses:0,victories:0,games:0}};}
+function normalizeSave(raw){const s=Object.assign(defaultSave(),raw||{});s.ownedSkins=[...new Set(['explorateur',...(s.ownedSkins||[])])].filter(id=>SKINS.some(k=>k.id===id));if(!s.ownedSkins.includes(s.selectedSkin))s.selectedSkin='explorateur';s.ownedPowers=[...new Set(['nova',...(s.ownedPowers||[])])].filter(id=>POWERS.some(p=>p.id===id));s.career=s.career||{};for(const m of CAREER_MISSIONS){const c=s.career[m.id]||{};s.career[m.id]={tier:Math.min(c.tier||0,m.targets.length),progress:Math.max(0,c.progress||0)};}if(!s.daily||s.daily.date!==dayKey())s.daily={date:dayKey(),progress:{},claimed:{}};s.daily.progress=s.daily.progress||{};s.daily.claimed=s.daily.claimed||{};s.stats=Object.assign(defaultSave().stats,s.stats||{});s.coins=Math.max(0,Math.floor(s.coins||0));s.level=Math.max(1,s.level||1);s.xp=Math.max(0,s.xp||0);return s;}
+function careerState(save,m){const c=save.career[m.id]||{tier:0,progress:0};const done=c.tier>=m.targets.length;return {tier:c.tier,progress:c.progress,target:done?m.targets[m.targets.length-1]:m.targets[c.tier],done,claimable:!done&&c.progress>=m.targets[c.tier],coins:done?0:m.coins[c.tier],xp:done?0:m.xp[c.tier]};}
+function applyMissionEvent(save,event,amount){amount=amount||1;let newly=[];for(const m of CAREER_MISSIONS){if(m.event!==event)continue;const st=careerState(save,m);if(st.done)continue;const before=st.claimable;if(event==='skins')save.career[m.id].progress=save.ownedSkins.length;else save.career[m.id].progress+=amount;if(!before&&careerState(save,m).claimable)newly.push(m.name);}for(const m of dailyMissionsFor(save.daily.date)){if(m.event!==event||save.daily.claimed[m.id])continue;const before=(save.daily.progress[m.id]||0)>=m.target;save.daily.progress[m.id]=(save.daily.progress[m.id]||0)+amount;if(!before&&save.daily.progress[m.id]>=m.target)newly.push(m.name);}return newly;}
+function claimCareer(save,id){const m=CAREER_MISSIONS.find(x=>x.id===id);if(!m)return null;const st=careerState(save,m);if(!st.claimable)return null;const reward={coins:st.coins,xp:st.xp,name:m.name};save.coins+=reward.coins;const c=save.career[id];c.progress=Math.max(0,c.progress-st.target);c.tier++;if(m.event==='skins')c.progress=save.ownedSkins.length;return reward;}
+function claimDaily(save,id){const m=dailyMissionsFor(save.daily.date).find(x=>x.id===id);if(!m||save.daily.claimed[id]||(save.daily.progress[id]||0)<m.target)return null;save.daily.claimed[id]=true;save.coins+=m.coins;return {coins:m.coins,xp:m.xp,name:m.name};}
+function claimableCount(save){let n=0;for(const m of CAREER_MISSIONS)if(careerState(save,m).claimable)n++;for(const m of dailyMissionsFor(save.daily.date))if(!save.daily.claimed[m.id]&&(save.daily.progress[m.id]||0)>=m.target)n++;return n;}
+function buySkin(save,id){const skin=SKINS.find(s=>s.id===id);if(!skin)return {ok:false,reason:'Skin introuvable'};if(save.ownedSkins.includes(id)){save.selectedSkin=id;return {ok:true,equipped:true,skin};}if(save.coins<skin.price)return {ok:false,reason:'Pas assez de pièces',skin};save.coins-=skin.price;save.ownedSkins.push(id);save.selectedSkin=id;applyMissionEvent(save,'skins',0);return {ok:true,bought:true,skin};}
+function buyPower(save,id){const power=POWERS.find(p=>p.id===id);if(!power)return {ok:false,reason:'Pouvoir introuvable'};if(save.ownedPowers.includes(id))return {ok:true,owned:true,power};if(save.level<power.level)return {ok:false,reason:'Niveau '+power.level+' requis',power};if(save.coins<power.price)return {ok:false,reason:'Pas assez de pièces',power};save.coins-=power.price;save.ownedPowers.push(id);return {ok:true,bought:true,power};}
+// === FIN LOGIQUE PURE ===
+
+const SAVE_KEY='battle_island_willem_v1';
+let save;
+try{save=normalizeSave(JSON.parse(localStorage.getItem(SAVE_KEY)||'null'));}catch(e){save=defaultSave();}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}}
+function selectedSkin(){return SKINS.find(s=>s.id===save.selectedSkin)||SKINS[0];}
+
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x87c8ed); scene.fog=new THREE.Fog(0x87c8ed,45,145);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9eaff,0x45633c,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.2); sun.position.set(30,55,20); sun.castShadow=true; scene.add(sun);
+
+const controls=new PointerLockControls(camera,document.body);
+
+// Connexion au serveur multijoueur (adresse configurable via ?server=).
+const params=new URLSearchParams(location.search);
+const SERVER_URL=params.get('server') || (location.hostname==='localhost'?'http://localhost:3000':location.origin);
+let socket=null, remotePlayers=new Map(), networkTick=0;
+function makeRemotePlayer(id, name){
+ const group=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,4,8),new THREE.MeshStandardMaterial({color:0x36c8ff,roughness:.7}));
+ body.position.y=1.05;group.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.32,12,10),new THREE.MeshStandardMaterial({color:0xf0c6a4}));
+ head.position.y=1.85;group.add(head);
+ const label=document.createElement('div');label.textContent=name||'Joueur';label.style.cssText='position:fixed;color:white;font-weight:bold;text-shadow:0 2px 4px #000;pointer-events:none;display:none';
+ document.body.appendChild(label);
+ scene.add(group);return {group,label,name};
+}
+function connectMultiplayer(){
+ try{
+  socket=io(SERVER_URL,{transports:['websocket','polling'],timeout:5000});
+  socket.on('connect',()=>{document.getElementById('netStatus').textContent='Connecté';});
+  socket.on('connect_error',()=>{document.getElementById('netStatus').textContent='Indisponible';});
+  socket.on('disconnect',()=>{document.getElementById('netStatus').textContent='Déconnecté';});
+  socket.on('welcome',data=>{document.getElementById('onlineCount').textContent=data.count;});
+  socket.on('players',list=>{
+   const ids=new Set(list.map(p=>p.id));
+   for(const [id,obj] of remotePlayers){if(!ids.has(id)){scene.remove(obj.group);obj.label.remove();remotePlayers.delete(id);}}
+   for(const p of list){
+    if(p.id===socket.id)continue;
+    let obj=remotePlayers.get(p.id);
+    if(!obj){obj=makeRemotePlayer(p.id,p.name);remotePlayers.set(p.id,obj);}
+    obj.group.position.set(p.x,0,p.z);
+    obj.group.rotation.y=p.ry||0;
+   }
+   document.getElementById('onlineCount').textContent=String(list.length+1);
+  });
+ }catch(e){document.getElementById('netStatus').textContent='Erreur';}
+}
+connectMultiplayer();
+
+const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+const grass=mat(0x4f9b4d), sand=mat(0xd8c17d), trunk=mat(0x765034), leaves=mat(0x247344);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(95,80),grass); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const beach=new THREE.Mesh(new THREE.RingGeometry(88,95,80),sand); beach.rotation.x=-Math.PI/2; beach.position.y=.02; scene.add(beach);
+const water=new THREE.Mesh(new THREE.CircleGeometry(125,80),mat(0x268bb8)); water.rotation.x=-Math.PI/2; water.position.y=-.7; scene.add(water);
+const obstacles=[];
+function tree(x,z,s=1){let a=new THREE.Mesh(new THREE.CylinderGeometry(.35*s,.5*s,3*s,7),trunk);a.position.set(x,1.5*s,z);a.castShadow=true;scene.add(a);let b=new THREE.Mesh(new THREE.ConeGeometry(2*s,5*s,7),leaves);b.position.set(x,5*s,z);b.castShadow=true;scene.add(b);obstacles.push({x,z,r:1.3*s});}
+for(let i=0;i<42;i++){let a=Math.random()*Math.PI*2,r=14+Math.random()*70;tree(Math.cos(a)*r,Math.sin(a)*r,.65+Math.random()*.6);}
+function crate(x,z){let m=new THREE.Mesh(new THREE.BoxGeometry(2,2,2),mat(0x9b693d));m.position.set(x,1,z);m.castShadow=true;scene.add(m);obstacles.push({x,z,r:1.5});}
+for(let i=0;i<14;i++)crate((Math.random()-.5)*100,(Math.random()-.5)*100);
+const player={pos:new THREE.Vector3(0,1.7,0),vel:new THREE.Vector3(),hp:100,shield:50,medkits:2,onGround:true,kills:0,xp:save.xp,level:save.level,energy:100,invulnerableUntil:0,regenUntil:0};
+const weaponDefs=[
+ {name:'Pistolet',damage:50,rate:.38,ammo:Infinity,color:0x9aa6b2},
+ {name:'Fusil',damage:25,rate:.13,ammo:90,color:0x394b59},
+ {name:'Blaster',damage:80,rate:.8,ammo:12,color:0x39d9ff}
+];
+let weaponIndex=0, ammo=[Infinity,90,12], reserves=[0,180,36], magazines=[Infinity,30,6], fireCooldown=0, reloading=false, reloadTime=0, chestCount=0, money=save.coins, allUnlocked=false;
+const builtWalls=[];let dashCooldown=0,mapVisible=true,panelOpen=false,currentPanel='missions',avatarParts=null,surviveAcc=0,matchRewarded=false;
+const powerCooldowns={};POWERS.forEach(p=>powerCooldowns[p.id]=0);
+const heroColors=[0xe7b18b,0x7bc7e8,0xb87954];
+camera.position.copy(player.pos);
+// Coffres à trésors : ils donnent des munitions et parfois des soins.
+const chests=[];
+const chestMat=new THREE.MeshStandardMaterial({color:0xb9782c,metalness:.35,roughness:.45,emissive:0x6a3100,emissiveIntensity:.35});
+const glowMat=new THREE.MeshBasicMaterial({color:0xffd84a});
+function makeChest(x,z){
+ const g=new THREE.Group();
+ const box=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.05,1.15),chestMat);box.position.y=.65;box.castShadow=true;g.add(box);
+ const lid=new THREE.Mesh(new THREE.BoxGeometry(1.78,.22,1.2),mat(0xe4b34e));lid.position.set(0,1.27,0);g.add(lid);
+ const glow=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,6,24),glowMat);glow.position.y=1.65;g.add(glow);
+ g.position.set(x,0,z);scene.add(g);chests.push({g,opened:false});
+}
+for(let i=0;i<12;i++){let a=Math.random()*Math.PI*2,r=12+Math.random()*65;makeChest(Math.cos(a)*r,Math.sin(a)*r);}
+
+// Trois voitures conduisibles dispersées sur l'île.
+const cars=[];
+function makeCar(x,z,color){
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.4,.75,4),mat(color));base.position.y=.75;base.castShadow=true;g.add(base);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.85,1.8),mat(0x9ed9ed));cabin.position.set(0,1.45,-.2);g.add(cabin);
+ for(const sx of [-1,1])for(const sz of [-1,1]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x20252a));wheel.rotation.z=Math.PI/2;wheel.position.set(sx*1.18,.45,sz*1.25);g.add(wheel);}
+ g.position.set(x,0,z);scene.add(g);cars.push({g,speed:0});
+}
+makeCar(-18,8,0xd83c36);makeCar(25,-20,0x2776bd);makeCar(42,32,0xd5a62b);
+let driving=null, parachuteOpen=true, dropStarted=false;
+const parachute=new THREE.Group();
+const canopy=new THREE.Mesh(new THREE.SphereGeometry(3,18,10,0,Math.PI*2,0,Math.PI/2),mat(0xf04c54));canopy.position.y=4;parachute.add(canopy);
+for(let i=0;i<8;i++){const rope=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,3.8,5),mat(0xffffff));rope.position.set(Math.cos(i*Math.PI/4)*1.8,2.1,Math.sin(i*Math.PI/4)*1.8);rope.rotation.z=Math.cos(i*Math.PI/4)*.35;rope.rotation.x=Math.sin(i*Math.PI/4)*.35;parachute.add(rope);}
+parachute.visible=false;scene.add(parachute);
+function toggleCar(){
+ if(driving){driving=null;document.getElementById('carstate').textContent='À pied';return;}
+ let near=null,dist=4;
+ for(const c of cars){const d=c.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));if(d<dist){near=c;dist=d;}}
+ if(near){driving=near;document.getElementById('carstate').textContent='Au volant';}
+}
+function openNearbyChest(){
+ let nearest=null,best=3.5;
+ for(const c of chests){if(c.opened)continue;const d=c.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));if(d<best){best=d;nearest=c;}}
+ if(!nearest){document.getElementById('message').textContent='Aucun coffre à proximité';setTimeout(()=>{if(!ended)document.getElementById('message').textContent='';},1000);return;}
+ nearest.opened=true;scene.remove(nearest.g);chestCount++;save.stats.chests++;addCoins(50);player.energy=Math.min(100,player.energy+20);missionEvent('chest',1);
+ const reward=Math.random();
+ if(reward<.25){player.hp=Math.min(100,player.hp+30);document.getElementById('message').textContent='💚 +30 PV · +50 pièces';}
+ else if(reward<.5){player.medkits++;document.getElementById('message').textContent='🩹 +1 kit de soin · +50 pièces';}
+ else if(reward<.75){ammo[1]+=35;document.getElementById('message').textContent='🔫 +35 munitions · +50 pièces';}
+ else {ammo[2]+=5;document.getElementById('message').textContent='⚡ +5 cellules · +50 pièces';}
+ updateHud();setTimeout(()=>{if(!ended)document.getElementById('message').textContent='';},1400);
+}
+const bots=[];
+function makeBot(i){
+ const g=new THREE.Group();
+ const colors=[0xe35b48,0x4b78d1,0xd4a52d,0x8e59b5,0x32a58a];
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,.9,4,8),mat(colors[i%colors.length]));
+ body.position.y=1.15;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xf0c6a4));head.position.y=2;g.add(head);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.58,.22),mat(0x26323b));pack.position.set(0,1.15,-.43);g.add(pack);
+ g.position.set((Math.random()-.5)*100,0,(Math.random()-.5)*100);scene.add(g);
+ const bot={g,hp:100,maxHp:100,alive:true,isBoss:false,name:'Bot '+(i+1),fire:1+Math.random()*2,speed:1.8+Math.random()*1.3,
+   dir:new THREE.Vector3(Math.random()-.5,0,Math.random()-.5).normalize(),strafe:Math.random()<.5?-1:1};
+ g.traverse(o=>o.userData.enemy=bot);bots.push(bot);
+}
+for(let i=0;i<20;i++)makeBot(i);
+
+/* ---------- Récompenses, missions, pouvoirs, boss ---------- */
+function addCoins(n){money+=n;save.coins=money;saveGame();refreshLobby();updateHud();}
+function gainXp(n){player.xp+=n;let leveled=false;while(player.xp>=player.level*300){player.xp-=player.level*300;player.level++;leveled=true;player.hp=Math.min(100,player.hp+25);player.energy=100;}save.xp=player.xp;save.level=player.level;saveGame();if(leveled)notify('⭐ Niveau '+player.level+' ! Nouveaux pouvoirs peut-être débloqués (touche L)');refreshLobby();updateHud();}
+function missionEvent(event,amount){const newly=applyMissionEvent(save,event,amount);saveGame();if(newly.length)notify('🎯 Mission terminée : '+newly.join(', ')+' — réclame ta récompense (J)');renderMissionTracker();refreshLobby();if(panelOpen&&currentPanel==='missions')renderPanel();}
+function refreshLobby(){const c=document.getElementById('lobbyCoins'),l=document.getElementById('lobbyLevel'),s=document.getElementById('lobbySkin'),b=document.getElementById('missionBadge');if(c)c.textContent=money.toLocaleString('fr-FR');if(l)l.textContent=player.level;if(s)s.textContent=selectedSkin().icon+' '+selectedSkin().name;const n=claimableCount(save);if(b){b.style.display=n?'inline-block':'none';b.textContent=n;}}
+function renderMissionTracker(){const el=document.getElementById('missionTrackerList');if(!el)return;const items=[];for(const m of dailyMissionsFor(save.daily.date)){if(save.daily.claimed[m.id])continue;items.push({icon:m.icon,name:m.name,progress:Math.min(save.daily.progress[m.id]||0,m.target),target:m.target,claimable:(save.daily.progress[m.id]||0)>=m.target});}for(const m of CAREER_MISSIONS){const st=careerState(save,m);if(st.done)continue;items.push({icon:m.icon,name:m.name,progress:Math.min(st.progress,st.target),target:st.target,claimable:st.claimable});}items.sort((a,b)=>(b.claimable-a.claimable));el.innerHTML=items.slice(0,3).map(m=>`<div>${m.icon} ${m.name} <b>${m.progress}/${m.target}</b>${m.claimable?' ✅':''}<div class="bar"><div class="fill" style="width:${Math.min(100,m.progress/m.target*100)}%"></div></div></div>`).join('')||'<div>Toutes les missions sont terminées 🏆</div>';}
+function damagePlayer(amount){if(ended||elapsed<player.invulnerableUntil)return;const absorbed=Math.min(player.shield,amount);player.shield-=absorbed;player.hp-=amount-absorbed;updateHud();}
+const effects=[],projectiles=[];
+function spawnEffect(pos,color,maxR,duration){const mesh=new THREE.Mesh(new THREE.TorusGeometry(1,.09,8,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95}));mesh.rotation.x=Math.PI/2;mesh.position.copy(pos);mesh.position.y=Math.max(.25,pos.y);scene.add(mesh);effects.push({mesh,t:0,duration,maxR});}
+function updateEffects(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.t+=dt;const k=e.t/e.duration;e.mesh.scale.setScalar(1+k*e.maxR);e.mesh.material.opacity=.95*(1-k);if(k>=1){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();effects.splice(i,1);}}for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.life-=dt;p.mesh.position.addScaledVector(p.vel,dt);const d=p.mesh.position.distanceTo(camera.position);if(d<1.4){damagePlayer(p.damage);notify('💥 Touché par le boss !');scene.remove(p.mesh);projectiles.splice(i,1);}else if(p.life<=0||p.mesh.position.y<0){scene.remove(p.mesh);projectiles.splice(i,1);}}}
+function killEnemy(enemy,byPlayer){if(!enemy.alive)return;enemy.alive=false;scene.remove(enemy.g);if(enemy.isBoss){activeBoss=null;document.getElementById('bossBar').style.display='none';if(byPlayer){save.stats.bosses++;addCoins(enemy.reward);gainXp(enemy.xpReward);player.energy=100;missionEvent('boss',1);notify('👹 '+enemy.name+' vaincu ! +'+enemy.reward+' pièces');spawnEffect(enemy.g.position,0xffca28,10,1.2);}bossQueueTimer=6;}else if(byPlayer){player.kills++;save.stats.kills++;addCoins(30);gainXp(60);player.energy=Math.min(100,player.energy+12);missionEvent('kill',1);}saveGame();updateHud();checkBossTriggers();checkEnd();}
+function damageEnemy(enemy,amount,byPlayer){if(!enemy||!enemy.alive)return;const dealt=Math.min(amount,enemy.hp);enemy.hp-=amount;if(byPlayer)missionEvent('damage',Math.round(dealt));if(amount>=1)enemy.g.traverse(o=>{if(o.material&&o.material.emissive){o.material=o.material.clone();o.material.emissive=new THREE.Color(0x661111);setTimeout(()=>{if(o.material&&o.material.emissive)o.material.emissive=new THREE.Color(0x000000);},90);}});if(enemy.isBoss)updateBossBar();if(enemy.hp<=0)killEnemy(enemy,byPlayer);updateHud();}
+const BOSS_DEFS=[
+ {name:'Golem de l\u2019Île',icon:'🗿',hp:650,speed:2.5,color:0x6b7a68,accent:0x37d67a,scale:1.9,reward:350,xp:250,atTime:25,atKills:4,damage:14},
+ {name:'Reine Phénix',icon:'🔥',hp:950,speed:3.1,color:0xe85a24,accent:0xffd84a,scale:2.15,reward:550,xp:400,atTime:65,atKills:10,damage:18},
+ {name:'Titan Cosmique',icon:'🌌',hp:1400,speed:3.4,color:0x3b2a8f,accent:0x36c8ff,scale:2.5,reward:900,xp:650,atTime:105,atKills:16,damage:22}
+];
+let bossesSpawned=0,activeBoss=null,bossQueueTimer=0;
+function makeBossMesh(def){const g=new THREE.Group();const s=def.scale;const body=new THREE.Mesh(new THREE.CapsuleGeometry(.62*s,.95*s,5,10),mat(def.color));body.position.y=1.2*s;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.42*s,14,12),mat(def.accent));head.position.y=2.25*s;g.add(head);for(const side of[-1,1]){const horn=new THREE.Mesh(new THREE.ConeGeometry(.16*s,.75*s,7),mat(0x222222));horn.position.set(side*.42*s,2.75*s,0);horn.rotation.z=-side*.5;g.add(horn);const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.2*s,.8*s,4,8),mat(def.color));arm.position.set(side*.85*s,1.25*s,0);arm.rotation.z=side*.45;g.add(arm);const wing=new THREE.Mesh(new THREE.ConeGeometry(.55*s,1.7*s,5),new THREE.MeshStandardMaterial({color:def.accent,transparent:true,opacity:.75,emissive:def.accent,emissiveIntensity:.35}));wing.position.set(side*.95*s,1.9*s,-.35*s);wing.rotation.z=side*1.15;g.add(wing);}const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.34*s),new THREE.MeshStandardMaterial({color:def.accent,emissive:def.accent,emissiveIntensity:1.1}));crystal.position.set(0,1.45*s,.62*s);g.add(crystal);const crown=new THREE.Mesh(new THREE.TorusGeometry(.34*s,.07*s,6,18),mat(0xffca28));crown.position.y=2.62*s;crown.rotation.x=Math.PI/2;g.add(crown);return g;}
+function spawnBoss(){if(activeBoss||bossesSpawned>=BOSS_DEFS.length||ended)return false;const def=BOSS_DEFS[bossesSpawned++];const g=makeBossMesh(def);const a=Math.random()*Math.PI*2;g.position.set(camera.position.x+Math.cos(a)*34,0,camera.position.z+Math.sin(a)*34);const lim=82,dist=Math.hypot(g.position.x,g.position.z);if(dist>lim){g.position.x*=lim/dist;g.position.z*=lim/dist;}scene.add(g);const boss={g,hp:def.hp,maxHp:def.hp,alive:true,isBoss:true,name:def.icon+' '+def.name,speed:def.speed,damage:def.damage,reward:def.reward,xpReward:def.xp,accent:def.accent,attack:2.5,special:6,phase:1,strafe:Math.random()<.5?-1:1};g.traverse(o=>o.userData.enemy=boss);activeBoss=boss;updateBossBar();notify('👹 BOSS : '+boss.name+' apparaît !');spawnEffect(g.position,def.accent,12,1.4);updateHud();return true;}
+function updateBossBar(){const bar=document.getElementById('bossBar');if(!activeBoss){bar.style.display='none';return;}bar.style.display='block';document.getElementById('bossName').textContent=activeBoss.name;document.getElementById('bossHpText').textContent=Math.max(0,Math.ceil(activeBoss.hp))+' / '+activeBoss.maxHp+' PV';document.getElementById('bossHpFill').style.width=Math.max(0,activeBoss.hp/activeBoss.maxHp*100)+'%';document.getElementById('bossPhase').textContent=activeBoss.phase===2?'🔥 PHASE 2 : le boss est enragé !':'⚠️ Évite ses projectiles et son attaque de zone';}
+function checkBossTriggers(){if(!gameStarted||ended||activeBoss||bossesSpawned>=BOSS_DEFS.length)return;const def=BOSS_DEFS[bossesSpawned];const botsAlive=bots.some(b=>b.alive);if(elapsed>=def.atTime||player.kills>=def.atKills||!botsAlive)spawnBoss();}
+function updateBoss(dt){bossQueueTimer=Math.max(0,bossQueueTimer-dt);if(!activeBoss){if(bossQueueTimer<=0)checkBossTriggers();return;}const b=activeBoss;if(b.phase===1&&b.hp<=b.maxHp/2){b.phase=2;b.speed*=1.35;notify('🔥 '+b.name+' entre en PHASE 2 !');spawnEffect(b.g.position,0xff3b57,9,1);updateBossBar();}const dx=camera.position.x-b.g.position.x,dz=camera.position.z-b.g.position.z,d=Math.hypot(dx,dz)||.001;let mx=0,mz=0;if(d>9){mx=dx/d;mz=dz/d;}else if(d<5.5){mx=-dx/d*.6;mz=-dz/d*.6;}else{mx=(-dz/d)*b.strafe*.7;mz=(dx/d)*b.strafe*.7;}b.g.position.x+=mx*b.speed*dt;b.g.position.z+=mz*b.speed*dt;b.g.position.y=Math.sin(elapsed*2.2)*.18;b.g.lookAt(camera.position.x,0,camera.position.z);b.attack-=dt;b.special-=dt;if(b.attack<=0&&d<42){const from=b.g.position.clone();from.y=3.2;const target=camera.position.clone();const vel=target.sub(from).normalize().multiplyScalar(b.phase===2?19:15);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),new THREE.MeshBasicMaterial({color:b.accent}));mesh.position.copy(from);scene.add(mesh);projectiles.push({mesh,vel,damage:b.damage,life:4});if(b.phase===2){const vel2=vel.clone();vel2.x+=2.2;const mesh2=mesh.clone();mesh2.position.copy(from);scene.add(mesh2);projectiles.push({mesh:mesh2,vel:vel2,damage:b.damage,life:4});}b.attack=b.phase===2?1.5:2.3;}if(b.special<=0){spawnEffect(b.g.position,0xff3b57,8,.8);if(d<11){damagePlayer(b.damage+8);notify('💥 Attaque de zone du boss !');}if(b.phase===2&&bots.filter(x=>x.alive).length<24){makeBot(20+bossesSpawned);notify('👹 Le boss appelle un renfort !');}b.special=b.phase===2?5:7;}if(Math.hypot(b.g.position.x,b.g.position.z)>zoneR)damageEnemy(b,dt*10,false);}
+function usePower(id){const power=POWERS.find(p=>p.id===id);if(!power||ended||panelOpen||!gameStarted)return;if(!save.ownedPowers.includes(id)){notify('🔒 '+power.name+' verrouillé — touche L pour le débloquer');return;}if(powerCooldowns[id]>0){notify(power.icon+' '+power.name+' en recharge : '+Math.ceil(powerCooldowns[id])+' s');return;}if(player.energy<power.energy){notify('⚡ Énergie insuffisante ('+Math.floor(player.energy)+'/'+power.energy+')');return;}player.energy-=power.energy;powerCooldowns[id]=power.cooldown;missionEvent('power',1);if(id==='nova'){spawnEffect(camera.position,0x36c8ff,15,1);let hit=0;for(const enemy of[...bots,activeBoss]){if(!enemy||!enemy.alive)continue;const d=enemy.g.position.distanceTo(new THREE.Vector3(camera.position.x,0,camera.position.z));if(d<15){hit++;damageEnemy(enemy,enemy.isBoss?90:70,true);if(!enemy.isBoss){const dir=enemy.g.position.clone().sub(camera.position);dir.y=0;dir.normalize();enemy.g.position.addScaledVector(dir,4);}}}notify('⚡ Nova Électrique ! '+hit+' ennemi(s) touché(s)');}else if(id==='dome'){player.invulnerableUntil=elapsed+5;player.shield=Math.min(100,player.shield+30);spawnEffect(camera.position,0x37d67a,5,1.2);notify('🛡️ Dôme Protecteur : invincible 5 s');}else if(id==='regen'){player.regenUntil=elapsed+6;spawnEffect(camera.position,0x37d67a,6,1.2);notify('💚 Régénération activée');}else if(id==='teleport'){spawnEffect(camera.position,0xb46bff,5,.8);const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();camera.position.addScaledVector(dir,16);const lim=88,d=Math.hypot(camera.position.x,camera.position.z);if(d>lim){camera.position.x*=lim/d;camera.position.z*=lim/d;}player.invulnerableUntil=Math.max(player.invulnerableUntil,elapsed+1);spawnEffect(camera.position,0xb46bff,5,.8);notify('🌀 Bond Quantique !');}updateHud();renderPowerBar();}
+function renderPowerBar(){const bar=document.getElementById('powerBar');if(!bar)return;bar.innerHTML=POWERS.map(p=>{const owned=save.ownedPowers.includes(p.id),cd=powerCooldowns[p.id];return `<button class="powerBtn ${owned?'':'locked'} ${cd>0?'cooling':''}" data-power="${p.id}" title="${p.name}"><span class="ic">${owned?p.icon:'🔒'}</span>${p.key} · ${cd>0?Math.ceil(cd)+'s':p.energy+'⚡'}</button>`;}).join('');bar.querySelectorAll('[data-power]').forEach(btn=>btn.onclick=e=>{e.preventDefault();usePower(btn.dataset.power);});}
+function applySkinToAvatar(){const skin=selectedSkin();if(avatarParts){avatarParts.torso.material.color.setHex(skin.color);avatarParts.torso.material.emissive=new THREE.Color(skin.accent);avatarParts.torso.material.emissiveIntensity=.22;avatarParts.aura.material.color.setHex(skin.accent);}if(typeof canopy!=='undefined')canopy.material.color.setHex(skin.accent);refreshLobby();}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderPanel(){const title=document.getElementById('panelTitle'),sub=document.getElementById('panelSub'),content=document.getElementById('panelContent');document.querySelectorAll('[data-panel]').forEach(b=>b.classList.toggle('active',b.dataset.panel===currentPanel));if(currentPanel==='missions'){title.textContent='🎯 Missions';sub.textContent='Missions du jour renouvelées chaque jour + missions de carrière par paliers. Réclame tes pièces et ton XP ici.';let html='<h3>📅 Missions du jour</h3>';for(const m of dailyMissionsFor(save.daily.date)){const prog=Math.min(save.daily.progress[m.id]||0,m.target),claimed=save.daily.claimed[m.id],can=!claimed&&prog>=m.target;html+=`<div class="missionRow"><div style="font-size:30px">${m.icon}</div><div class="grow"><b>${esc(m.name)}</b><br><small>${esc(m.label)} · Récompense : 💰 ${m.coins} · ⭐ ${m.xp} XP</small><div class="bar"><div class="fill" style="width:${prog/m.target*100}%"></div></div><small>${prog} / ${m.target}</small></div><button class="claimBtn" data-claim-daily="${m.id}" ${can?'':'disabled'}>${claimed?'✅ Réclamée':can?'🎁 Réclamer':'En cours'}</button></div>`;}html+='<h3>🏅 Missions de carrière</h3>';for(const m of CAREER_MISSIONS){const st=careerState(save,m);const prog=Math.min(st.progress,st.target);html+=`<div class="missionRow"><div style="font-size:30px">${m.icon}</div><div class="grow"><b>${esc(m.name)}</b> <small>Palier ${Math.min(st.tier+1,m.targets.length)}/${m.targets.length}</small><br><small>${esc(m.label)} · Récompense : 💰 ${st.coins} · ⭐ ${st.xp} XP</small><div class="bar"><div class="fill" style="width:${prog/st.target*100}%"></div></div><small>${prog} / ${st.target}${st.done?' · TERMINÉE 🏆':''}</small></div><button class="claimBtn" data-claim-career="${m.id}" ${st.claimable?'':'disabled'}>${st.done?'✅ Terminée':st.claimable?'🎁 Réclamer':'En cours'}</button></div>`;}content.innerHTML=html;content.querySelectorAll('[data-claim-daily]').forEach(b=>b.onclick=()=>{const r=claimDaily(save,b.dataset.claimDaily);if(r){money=save.coins;gainXp(r.xp);notify('🎁 '+r.name+' : +'+r.coins+' pièces, +'+r.xp+' XP');saveGame();renderPanel();renderMissionTracker();updateHud();}});content.querySelectorAll('[data-claim-career]').forEach(b=>b.onclick=()=>{const r=claimCareer(save,b.dataset.claimCareer);if(r){money=save.coins;gainXp(r.xp);notify('🎁 '+r.name+' : +'+r.coins+' pièces, +'+r.xp+' XP');saveGame();renderPanel();renderMissionTracker();updateHud();}});}else if(currentPanel==='shop'){title.textContent='🛍️ Magasin de skins';sub.textContent='Solde : 💰 '+money.toLocaleString('fr-FR')+' pièces · Gagne des pièces avec les missions, les coffres, les éliminations et les boss.';content.innerHTML='<div class="grid">'+SKINS.map(s=>{const owned=save.ownedSkins.includes(s.id),equipped=save.selectedSkin===s.id;return `<div class="cardItem"><div class="skinPreview" style="background:${s.css}">${s.icon}</div><div class="rarity" style="color:#ffca28">${esc(s.rarity)}</div><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p><button class="buyBtn" data-buy-skin="${s.id}" ${equipped?'disabled':''}>${equipped?'✅ Équipé':owned?'🎨 Équiper':'💰 Acheter · '+s.price.toLocaleString('fr-FR')}</button></div>`;}).join('')+'</div>';content.querySelectorAll('[data-buy-skin]').forEach(b=>b.onclick=()=>{const r=buySkin(save,b.dataset.buySkin);if(r.ok){money=save.coins;saveGame();applySkinToAvatar();notify(r.bought?'🛍️ Skin acheté et équipé : '+r.skin.name:'🎨 Skin équipé : '+r.skin.name);renderPanel();renderMissionTracker();updateHud();}else notify('❌ '+r.reason+' pour '+r.skin.name);});}else{title.textContent='⚡ Pouvoirs spéciaux';sub.textContent='Solde : 💰 '+money.toLocaleString('fr-FR')+' pièces · Niveau '+player.level+' · En partie : touches 4, 5, 6, 7 ou boutons à droite.';content.innerHTML='<div class="grid">'+POWERS.map(p=>{const owned=save.ownedPowers.includes(p.id);return `<div class="cardItem"><div class="skinPreview" style="background:linear-gradient(135deg,#173b5c,#0a1c30)">${p.icon}</div><div class="rarity" style="color:#69d7ff">Touche ${p.key} · ${p.energy} énergie · recharge ${p.cooldown} s</div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><button class="buyBtn" data-buy-power="${p.id}" ${owned?'disabled':''}>${owned?'✅ Débloqué':'🔓 Débloquer · 💰 '+p.price+' · Niveau '+p.level}</button></div>`;}).join('')+'</div>';content.querySelectorAll('[data-buy-power]').forEach(b=>b.onclick=()=>{const r=buyPower(save,b.dataset.buyPower);if(r.ok){money=save.coins;saveGame();notify('⚡ Pouvoir débloqué : '+r.power.name);renderPanel();renderPowerBar();updateHud();}else notify('❌ '+r.reason);});}refreshLobby();}
+function openPanel(type){currentPanel=type||'missions';panelOpen=true;document.getElementById('panelOverlay').style.display='grid';if(controls.isLocked)controls.unlock();renderPanel();}
+function closePanel(){panelOpen=false;document.getElementById('panelOverlay').style.display='none';if(gameStarted&&!ended&&!touchMode)controls.lock();}
+let zoneR=90,elapsed=0,ended=false,last=performance.now(),keys={};
+let gameStarted=false;
+const touchMode=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+let joyX=0,joyY=0,stickId=null,lookId=null,lastLookX=0,lastLookY=0;
+const mobileEl=id=>document.getElementById(id);
+function bindHold(id,code){const el=mobileEl(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[code]=true;el.setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{keys[code]=false;}));}
+if(touchMode){
+ bindHold('fireBtn','MobileFire');bindHold('jumpBtn','Space');bindHold('healBtn','MobileHeal');bindHold('buildBtn','MobileBuild');
+ const base=mobileEl('stickBase'),knob=mobileEl('stickKnob');
+ base.addEventListener('pointerdown',e=>{e.preventDefault();stickId=e.pointerId;base.setPointerCapture(stickId);updateStick(e);});
+ base.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e);});
+ function stopStick(e){if(e.pointerId!==stickId)return;stickId=null;joyX=joyY=0;knob.style.transform='translate(0px,0px)';}
+ base.addEventListener('pointerup',stopStick);base.addEventListener('pointercancel',stopStick);
+ function updateStick(e){const r=base.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),scale=Math.min(1,48/(len||1));joyX=dx/48*scale;joyY=dy/48*scale;knob.style.transform=`translate(${joyX*42}px,${joyY*42}px)`;}
+ const look=mobileEl('lookArea');
+ look.addEventListener('pointerdown',e=>{if(e.clientX<innerWidth*.38)return;lookId=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;look.setPointerCapture(lookId);});
+ look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId||!gameStarted)return;const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;camera.rotation.order='YXZ';camera.rotation.y-=dx*.006;camera.rotation.x-=dy*.006;camera.rotation.x=Math.max(-1.45,Math.min(1.45,camera.rotation.x));});
+ look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
+}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(zoneR,.35,8,120),new THREE.MeshBasicMaterial({color:0x42c8ff}));ring.rotation.x=Math.PI/2;ring.position.y=.15;scene.add(ring);
+const ray=new THREE.Raycaster();
+function updateHud(){document.getElementById('shield').textContent=Math.ceil(player.shield);document.getElementById('medkits').textContent=player.medkits;document.getElementById('walls').textContent=builtWalls.length;document.getElementById('xp').textContent=player.xp;document.getElementById('level').textContent=player.level;document.getElementById('hp').textContent=Math.max(0,Math.ceil(player.hp));document.getElementById('kills').textContent=player.kills;document.getElementById('alive').textContent=bots.filter(b=>b.alive).length+(activeBoss?1:0)+(player.hp>0?1:0);document.getElementById('zone').textContent=Math.round(zoneR/90*100)+'%';document.getElementById('timer').textContent=Math.max(0,180-Math.floor(elapsed));const en=document.getElementById('energy');if(en)en.textContent=Math.floor(player.energy);document.getElementById('weapon').textContent=weaponDefs[weaponIndex].name;document.getElementById('ammo').textContent=ammo[weaponIndex]===Infinity?'∞':ammo[weaponIndex];document.getElementById('chests').textContent=chestCount;document.getElementById('money').textContent=money.toLocaleString('fr-FR');}
+const devMenu=document.getElementById('devMenu');
+function showDevMenu(show){
+ devMenu.style.display=show?'block':'none';
+ if(show&&controls.isLocked)controls.unlock();
+}
+function maxAmmo(){ammo=[Infinity,9999,9999];reserves=[0,9999,9999];updateHud();document.getElementById('message').textContent='🔫 Munitions au maximum !';}
+function unlockEverything(){
+ allUnlocked=true;ammo=[Infinity,9999,9999];reserves=[0,9999,9999];money=999999;save.coins=money;player.hp=100;player.shield=100;player.medkits=99;player.energy=100;
+ weaponIndex=2;chests.forEach(c=>{if(!c.opened){c.opened=true;scene.remove(c.g);}});
+ chestCount=12;save.ownedSkins=SKINS.map(s=>s.id);save.ownedPowers=POWERS.map(p=>p.id);applyMissionEvent(save,'skins',0);saveGame();applySkinToAvatar();renderPowerBar();refreshLobby();
+ updateHud();document.getElementById('message').textContent='🔓 Tout est débloqué : skins et pouvoirs !';
+}
+document.getElementById('devAmmo').onclick=maxAmmo;
+document.getElementById('devMoney').onclick=()=>{money=999999;save.coins=money;saveGame();refreshLobby();updateHud();document.getElementById('message').textContent='💰 Argent maximum !';};
+document.getElementById('devHeal').onclick=()=>{player.hp=100;player.shield=100;updateHud();document.getElementById('message').textContent='❤️ Vie restaurée !';};
+document.getElementById('devUnlock').onclick=unlockEverything;
+document.getElementById('devBoss').onclick=()=>{showDevMenu(false);if(!gameStarted){notify('Lance d\u2019abord une partie pour faire apparaître un boss');return;}if(activeBoss)notify('Un boss est déjà là !');else if(!spawnBoss())notify('Les 3 boss ont déjà été affrontés');if(!touchMode&&!ended)controls.lock();};
+document.getElementById('devMissions').onclick=()=>{for(const m of CAREER_MISSIONS){const st=careerState(save,m);if(!st.done)save.career[m.id].progress=Math.max(save.career[m.id].progress,st.target);}for(const m of dailyMissionsFor(save.daily.date))save.daily.progress[m.id]=Math.max(save.daily.progress[m.id]||0,m.target);saveGame();renderMissionTracker();refreshLobby();notify('🎯 Toutes les missions sont terminées : réclame-les avec J');};
+document.getElementById('devEnergy').onclick=()=>{player.energy=100;POWERS.forEach(p=>powerCooldowns[p.id]=0);renderPowerBar();updateHud();notify('⚡ Énergie maximum, pouvoirs prêts !');};
+document.getElementById('devEliminate').onclick=()=>{if(!gameStarted){notify('Lance d\u2019abord une partie');return;}bossesSpawned=BOSS_DEFS.length;bots.forEach(b=>{if(b.alive)killEnemy(b,false);});if(activeBoss)killEnemy(activeBoss,false);checkEnd();updateHud();document.getElementById('message').textContent='💥 Tous les bots et boss éliminés !';};
+document.getElementById('devReset').onclick=()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}location.reload();};
+document.getElementById('devClose').onclick=()=>{showDevMenu(false);if(gameStarted&&!ended&&!touchMode)controls.lock();};
+function notify(msg){const el=document.getElementById('message');el.textContent=msg;setTimeout(()=>{if(!ended)el.textContent='';},1300);}
+function useMedkit(){if(player.medkits<1){notify('Aucun kit de soin !');return;}if(player.hp>=100){notify('Ta vie est déjà au maximum');return;}player.medkits--;player.hp=Math.min(100,player.hp+45);updateHud();notify('🩹 +45 points de vie');}
+function useShield(){if(player.shield>=100){notify('Bouclier déjà au maximum');return;}player.shield=Math.min(100,player.shield+25);updateHud();notify('🛡️ +25 bouclier');}
+function buildWall(){if(builtWalls.length>=12){notify('Limite de 12 murs atteinte');return;}const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const pos=camera.position.clone().addScaledVector(dir,3);const wall=new THREE.Mesh(new THREE.BoxGeometry(4,3,.35),mat(0x9b8060));wall.position.set(pos.x,1.5,pos.z);wall.rotation.y=camera.rotation.y;scene.add(wall);builtWalls.push(wall);obstacles.push({x:pos.x,z:pos.z,r:2});missionEvent('wall',1);updateHud();notify('🧱 Mur construit !');}
+function doDash(){if(dashCooldown>0){notify('Dash en recharge');return;}const d=new THREE.Vector3();camera.getWorldDirection(d);d.y=0;d.normalize();camera.position.addScaledVector(d,7);dashCooldown=4;notify('💨 Dash !');}
+function reloadWeapon(){if(weaponIndex===0||reloading||ammo[weaponIndex]>=magazines[weaponIndex]||reserves[weaponIndex]<=0)return;reloading=true;reloadTime=1.35;notify('🔄 Rechargement...');}
+function drawMiniMap(){const c=document.getElementById('miniMap');if(!mapVisible){c.style.display='none';return;}c.style.display='block';const x=c.getContext('2d');x.clearRect(0,0,170,170);x.fillStyle='#173b35';x.fillRect(0,0,170,170);x.strokeStyle='#55d8ff';x.lineWidth=2;x.beginPath();x.arc(85,85,zoneR/90*78,0,Math.PI*2);x.stroke();const px=85+camera.position.x/190*150,pz=85+camera.position.z/190*150;x.fillStyle='#ffe34d';x.beginPath();x.arc(px,pz,4,0,Math.PI*2);x.fill();x.fillStyle='#ff594f';bots.forEach(b=>{if(!b.alive)return;const bx=85+b.g.position.x/190*150,bz=85+b.g.position.z/190*150;x.fillRect(bx-2,bz-2,4,4);});if(activeBoss){x.fillStyle='#c44dff';x.beginPath();x.arc(85+activeBoss.g.position.x/190*150,85+activeBoss.g.position.z/190*150,7,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 9px Arial';x.fillText('BOSS',72+activeBoss.g.position.x/190*150,72+activeBoss.g.position.z/190*150);}}
+function finish(msg,victory){if(ended)return;ended=true;if(!matchRewarded){matchRewarded=true;if(victory){save.stats.victories++;addCoins(500);gainXp(200);missionEvent('victory',1);}else{addCoins(50+player.kills*10);}saveGame();}document.getElementById('message').innerHTML=msg+'<br><small>'+(victory?'Bonus victoire : +500 pièces · ':'')+'🎯 Touche J : réclame tes missions · R : rejouer</small>';controls.unlock();renderMissionTracker();refreshLobby();}
+function checkEnd(){if(ended||!gameStarted)return;if(player.hp<=0){finish('💀 ÉLIMINÉ',false);return;}const botsAlive=bots.some(b=>b.alive);if(!botsAlive&&!activeBoss){if(bossesSpawned<BOSS_DEFS.length){notify('👹 Dernier défi : un boss arrive !');spawnBoss();}else finish('🏆 VICTOIRE ROYALE !',true);}}
+function shoot(){if(!gameStarted||panelOpen||ended||fireCooldown>0)return;const w=weaponDefs[weaponIndex];if(ammo[weaponIndex]===0){document.getElementById('message').textContent='Plus de munitions — ouvre un coffre !';return;}if(ammo[weaponIndex]!==Infinity)ammo[weaponIndex]--;fireCooldown=w.rate;ray.setFromCamera(new THREE.Vector2(0,0),camera);const enemies=[...bots.filter(b=>b.alive),...(activeBoss?[activeBoss]:[])];const meshes=[];enemies.forEach(e=>e.g.traverse(o=>{if(o.isMesh)meshes.push(o);}));const hits=ray.intersectObjects(meshes,false);if(hits.length){const enemy=hits[0].object.userData.enemy;if(enemy)damageEnemy(enemy,w.damage,true);}updateHud();}
+document.addEventListener('mousedown',e=>{if(e.button===0&&controls.isLocked)shoot();});
+document.addEventListener('keydown',e=>{keys[e.code]=true;
+ if(e.code==='F10'){e.preventDefault();showDevMenu(devMenu.style.display!=='block');return;}
+ if(e.code==='Escape'&&panelOpen){closePanel();return;}
+ if(e.code==='KeyJ'){panelOpen&&currentPanel==='missions'?closePanel():openPanel('missions');return;}
+ if(e.code==='KeyK'){panelOpen&&currentPanel==='shop'?closePanel():openPanel('shop');return;}
+ if(e.code==='KeyL'){panelOpen&&currentPanel==='powers'?closePanel():openPanel('powers');return;}
+ if(panelOpen)return;
+ if(e.code==='Space'&&player.onGround&&gameStarted){player.vel.y=8;player.onGround=false;}
+ if(e.code==='KeyE'&&gameStarted)openNearbyChest();
+ if(e.code==='KeyH'&&gameStarted)useMedkit();
+ if(e.code==='KeyG'&&gameStarted)useShield();
+ if(e.code==='KeyB'&&gameStarted)buildWall();
+ if(e.code==='KeyC'&&gameStarted)doDash();
+ if(e.code==='Digit4')usePower('nova');
+ if(e.code==='Digit5')usePower('dome');
+ if(e.code==='Digit6')usePower('regen');
+ if(e.code==='Digit7')usePower('teleport');
+ if(e.code==='KeyM'){mapVisible=!mapVisible;document.getElementById('miniMap').style.display=mapVisible?'block':'none';}
+ if(e.code==='KeyR'&&ended)location.reload();
+ else if(e.code==='KeyR'&&gameStarted)reloadWeapon();
+ if(e.code==='KeyF'&&gameStarted)toggleCar();
+ if(e.code==='Digit1'||e.code==='Digit2'||e.code==='Digit3'){weaponIndex=Number(e.code.slice(-1))-1;updateHud();}
+});
+document.addEventListener('keyup',e=>keys[e.code]=false);
+document.getElementById('openMissions').onclick=()=>openPanel('missions');
+document.getElementById('openShop').onclick=()=>openPanel('shop');
+document.getElementById('openPowers').onclick=()=>openPanel('powers');
+document.getElementById('hudMissions').onclick=()=>openPanel('missions');
+document.getElementById('hudShop').onclick=()=>openPanel('shop');
+document.getElementById('hudPowers').onclick=()=>openPanel('powers');
+document.getElementById('panelClose').onclick=closePanel;
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{currentPanel=b.dataset.panel;renderPanel();});
+document.getElementById('play').onclick=()=>{
+ if(gameStarted&&!ended){document.getElementById('start').style.display='none';if(!touchMode)controls.lock();return;}
+ const hero=Number(document.getElementById('hero').value);
+ const skin=selectedSkin();
+ // Le skin acheté/équipé est représenté par un modèle 3D visible devant la caméra, avec son aura.
+ const avatar=new THREE.Group();
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.65,4,8),new THREE.MeshStandardMaterial({color:skin.color,emissive:skin.accent,emissiveIntensity:.22,roughness:.7}));torso.position.y=-.25;avatar.add(torso);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.2,12,10),mat(heroColors[hero]));head.position.y=.3;avatar.add(head);
+ const gun=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.65),mat(0x26323b));gun.position.set(.35,-.18,-.45);avatar.add(gun);
+ const aura=new THREE.Mesh(new THREE.TorusGeometry(.42,.035,6,28),new THREE.MeshBasicMaterial({color:skin.accent,transparent:true,opacity:.85}));aura.position.y=-.15;aura.rotation.x=Math.PI/2;avatar.add(aura);
+ avatarParts={torso,aura,avatar};
+ avatar.position.set(.48,-.48,-.9);camera.add(avatar);scene.add(camera);
+ applySkinToAvatar();
+ // Départ aérien avec parachute aux couleurs du skin.
+ camera.position.set(0,28,0);player.vel.y=-1;player.onGround=false;parachute.visible=true;parachute.position.set(0,24,0);dropStarted=true;parachuteOpen=true;
+ gameStarted=true;save.stats.games++;saveGame();document.getElementById('menuButtons').style.display='flex';document.getElementById('powerBar').style.display='flex';
+ document.getElementById('start').style.display='none';
+ renderMissionTracker();renderPowerBar();updateHud();
+ notify('🏝️ Bonne partie ! Premier boss dans ~25 s · 🎯 Missions : touche J');
+ if(!touchMode)controls.lock();
+};
+controls.addEventListener('lock',()=>document.getElementById('start').style.display='none');
+controls.addEventListener('unlock',()=>{if(gameStarted&&!ended&&!touchMode&&!panelOpen&&devMenu.style.display!=='block'){document.getElementById('play').textContent='▶️ REPRENDRE LA PARTIE';document.getElementById('start').style.display='grid';}});
+refreshLobby();renderMissionTracker();renderPowerBar();updateHud();
+function tick(now){requestAnimationFrame(tick);let dt=Math.min((now-last)/1000,.04);last=now;if(gameStarted&&!ended&&!panelOpen&&devMenu.style.display!=='block'){
+ if(reloading){reloadTime-=dt;if(reloadTime<=0){const need=magazines[weaponIndex]-ammo[weaponIndex],take=Math.min(need,reserves[weaponIndex]);ammo[weaponIndex]+=take;reserves[weaponIndex]-=take;reloading=false;updateHud();}}
+ dashCooldown=Math.max(0,dashCooldown-dt);POWERS.forEach(p=>powerCooldowns[p.id]=Math.max(0,powerCooldowns[p.id]-dt));player.energy=Math.min(100,player.energy+6*dt);if(elapsed<player.regenUntil)player.hp=Math.min(100,player.hp+8*dt);surviveAcc+=dt;if(surviveAcc>=1){surviveAcc-=1;missionEvent('survive',1);renderPowerBar();}updateEffects(dt);updateBoss(dt);checkBossTriggers();
+ fireCooldown=Math.max(0,fireCooldown-dt);if(keys.MobileFire)shoot();if(keys.MobileHeal){keys.MobileHeal=false;useMedkit();}if(keys.MobileBuild){keys.MobileBuild=false;buildWall();}
+ elapsed+=dt;zoneR=Math.max(12,90-elapsed*.45);ring.scale.setScalar(zoneR/90);
+ const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+ let move=new THREE.Vector3();if(keys.KeyW||keys.ArrowUp||joyY<-.18)move.add(forward);if(keys.KeyS||keys.ArrowDown||joyY>.18)move.sub(forward);if(keys.KeyD||keys.ArrowRight||joyX>.18)move.add(right);if(keys.KeyA||keys.KeyQ||keys.ArrowLeft||joyX<-.18)move.sub(right);if(move.lengthSq())move.normalize().multiplyScalar((keys.ShiftLeft?13:8)*dt);
+ let nx=camera.position.x+move.x,nz=camera.position.z+move.z;let blocked=obstacles.some(o=>Math.hypot(nx-o.x,nz-o.z)<o.r+0.7);if(!blocked){camera.position.x=nx;camera.position.z=nz;}
+ if(driving){
+ const carDir=new THREE.Vector3();camera.getWorldDirection(carDir);carDir.y=0;carDir.normalize();
+ const steer=(keys.KeyA||keys.KeyQ?-1:0)+(keys.KeyD?1:0);
+ if(keys.KeyW||keys.ArrowUp)driving.speed=Math.min(19,driving.speed+13*dt);else if(keys.KeyS||keys.ArrowDown)driving.speed=Math.max(-7,driving.speed-16*dt);else driving.speed*=Math.pow(.08,dt);
+ driving.g.rotation.y-=steer*dt*1.8*Math.sign(driving.speed||1);
+ const dir=new THREE.Vector3(Math.sin(driving.g.rotation.y),0,Math.cos(driving.g.rotation.y));
+ driving.g.position.addScaledVector(dir,driving.speed*dt);
+ camera.position.set(driving.g.position.x,driving.g.position.y+3.1,driving.g.position.z-5);
+ camera.lookAt(driving.g.position.x,1.2,driving.g.position.z);
+ } else {
+ if(parachuteOpen&&!player.onGround){player.vel.y=Math.max(player.vel.y-5*dt,-4.5);}else player.vel.y-=20*dt;
+ camera.position.y+=player.vel.y*dt;
+ if(camera.position.y<1.7){camera.position.y=1.7;player.vel.y=0;player.onGround=true;parachuteOpen=false;parachute.visible=false;}
+ }
+ if(parachute.visible)parachute.position.set(camera.position.x,camera.position.y-2,camera.position.z);
+ player.pos.copy(camera.position);
+ if(socket&&socket.connected&&++networkTick%3===0){socket.emit('move',{x:camera.position.x,z:camera.position.z,ry:camera.rotation.y,name:'Joueur'});}
+ if(Math.hypot(camera.position.x,camera.position.z)>zoneR)damagePlayer(dt*7);
+ bots.forEach(b=>{
+  if(!b.alive)return;
+  const dx=camera.position.x-b.g.position.x,dz=camera.position.z-b.g.position.z,d=Math.hypot(dx,dz)||.001;
+  // Les bots approchent, gardent leurs distances et se déplacent latéralement au combat.
+  let mx=0,mz=0;
+  if(d>11){mx=dx/d;mz=dz/d;}
+  else if(d<6){mx=-dx/d;mz=-dz/d;}
+  else {mx=(-dz/d)*b.strafe*.55;mz=(dx/d)*b.strafe*.55;}
+  b.g.position.x+=mx*b.speed*dt;b.g.position.z+=mz*b.speed*dt;
+  b.g.lookAt(camera.position.x,0,camera.position.z);
+  b.fire-=dt;
+  if(d<30&&b.fire<=0){
+    const accuracy=Math.max(.25,1-d/38);
+    if(Math.random()<accuracy)damagePlayer(6);
+    b.fire=1.2+Math.random()*1.3;
+  }
+  if(Math.hypot(b.g.position.x,b.g.position.z)>zoneR)damageEnemy(b,dt*15,false);
+ });
+ if(elapsed>180)finish('⏱️ FIN DE PARTIE',false);else checkEnd();updateHud();
+}drawMiniMap();renderer.render(scene,camera);}
+requestAnimationFrame(tick);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body></html>
