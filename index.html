@@ -336,7 +336,8 @@ function defaultServerUrl(){
  if(params.get('server'))return normalizeServerUrl(params.get('server'));
  if(save.settings.serverUrl)return normalizeServerUrl(save.settings.serverUrl);
  if(location.hostname==='localhost'||location.hostname==='127.0.0.1')return 'http://localhost:3000';
- if(/^https?:$/.test(location.protocol)&&!location.hostname.endsWith('github.io'))return location.origin;
+ if(location.hostname.endsWith('github.io'))return 'https://battle-island-production.up.railway.app';
+ if(/^https?:$/.test(location.protocol))return location.origin;
  return '';
 }
 function setNetStatus(text){
