@@ -154,7 +154,7 @@ small{opacity:.8}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { PointerLockControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
-import { io } from 'https://cdn.socket.io/4.7.5/socket.io.esm.min.js';
+import { io } from 'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.esm.min.js';
 
 /* ============================================================
    BATTLE ISLAND 1.00 — ★ Créé par Willem Leopold ★
@@ -462,6 +462,15 @@ function sendChatMessage(){
  if(input)input.value='';
 }
 
+// Initialisation multijoueur dès que possible (avant la création du monde 3D)
+try{
+document.getElementById('serverUrl').value=defaultServerUrl();
+document.getElementById('roomCode').value=params.get('room')||save.settings.roomCode||'ILE';
+document.getElementById('joinServer').onclick=()=>{sfx('pickup');connectMultiplayer();};
+document.getElementById('sendChat').onclick=sendChatMessage;
+document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();e.stopPropagation();});
+if(defaultServerUrl())connectMultiplayer();else setNetStatus('Hors ligne — partie solo contre les bots');
+}catch(e){setNetStatus('Hors ligne — partie solo contre les bots');}
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
 const grass=mat(0x4f9b4d), sand=mat(0xd8c17d), trunk=mat(0x765034), leaves=mat(0x247344);
 const ground=new THREE.Mesh(new THREE.CircleGeometry(95,80),grass); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
@@ -811,12 +820,6 @@ document.addEventListener('keydown',e=>{keys[e.code]=true;
 document.addEventListener('keyup',e=>keys[e.code]=false);
 [['openMissions','missions'],['openShop','shop'],['openPowers','powers'],['openWeapons','weapons'],['openModes','modes'],['openUpgrades','upgrades'],['openBonus','bonus'],['openStats','stats'],['openSettings','settings'],['hudMissions','missions'],['hudShop','shop'],['hudPowers','powers'],['hudWeapons','weapons'],['hudModes','modes'],['hudBonus','bonus'],['hudStats','stats'],['hudSettings','settings']].forEach(([id,type])=>{const el=document.getElementById(id);if(el)el.onclick=()=>openPanel(type);});
 document.getElementById('fullscreenBtn').onclick=toggleFullscreen;
-document.getElementById('serverUrl').value=defaultServerUrl();
-document.getElementById('roomCode').value=params.get('room')||save.settings.roomCode||'ILE';
-document.getElementById('joinServer').onclick=()=>{sfx('pickup');connectMultiplayer();};
-document.getElementById('sendChat').onclick=sendChatMessage;
-document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChatMessage();e.stopPropagation();});
-if(defaultServerUrl())connectMultiplayer();else setNetStatus('Hors ligne — partie solo contre les bots');
 renderLobbyPlayers();
 document.getElementById('playerName').onchange=e=>{save.settings.playerName=e.target.value.trim()||'Willem';saveGame();refreshLobby();};
 document.getElementById('gameMode').onchange=e=>{save.mode=e.target.value;saveGame();notify('🎮 Mode : '+MODES[save.mode].name);};
